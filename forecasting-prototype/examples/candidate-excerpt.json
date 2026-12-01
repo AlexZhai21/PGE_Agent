@@ -1,0 +1,20 @@
+{
+  "reviewer": "Demonstration project engineer",
+  "reviewed_on": "2026-11-19",
+  "decision": "revised",
+  "reason": "Demonstrate screening an explicitly fictional excerpt for candidate risks.",
+  "changes": [
+    {
+      "path": [
+        "assessment_evidence"
+      ],
+      "value": [
+        {
+          "source": "Illustrative business-case excerpt, paragraph 1 (fictional)",
+          "text": "A wetland crossing may require an additional permit.",
+          "affected_milestone": "construction_start"
+        }
+      ]
+    }
+  ]
+}

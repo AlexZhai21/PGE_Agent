@@ -1,0 +1,16 @@
+{
+  "reviewer": "Demonstration project engineer",
+  "reviewed_on": "2026-11-19",
+  "decision": "revised",
+  "reason": "Test ordering the FRP poles on the suggested prior workday. Confirm supply and the outage separately.",
+  "changes": [
+    {
+      "path": [
+        "materials",
+        "frp",
+        "planned_order"
+      ],
+      "value": "2027-05-28"
+    }
+  ]
+}
