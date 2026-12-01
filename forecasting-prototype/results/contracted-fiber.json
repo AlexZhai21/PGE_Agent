@@ -1,0 +1,2500 @@
+{
+  "project": "North Valley Rebuild — prototype scenario",
+  "as_of": "2026-11-19",
+  "rules": "PG&E T-Line v2.0, 2026-07-06; prototype transcription",
+  "source_documents": {
+    "schedule": "TLine_Forecast_Agent_Knowledge_Base_v2.pdf pp. 1–2 and TLine_Historical_Project_Database_and_Schedule_Benchmarks_v2.pdf pp. 1–2",
+    "hours": "TLine_Forecast_Agent_Knowledge_Base_v2.pdf pp. 2–3",
+    "tasks": "Project Forecast Agent.pdf p. 1",
+    "meeting": "Alex and Rambo Meeting Notes 20261113-182306UTC.docx, section 2 Schedule generation and feasibility, Decisions and Working Agreements, and Open Questions (AI-generated working notes)"
+  },
+  "input_assumptions": [
+    "Project quantities and target dates are from the North Valley examples. The 11/17 material need-by is the assumption in Forecast 1. The header-fixed example instead uses 12/15.",
+    "Standard permitting is a test classification from the header-fixed example. Exact county scope and jurisdiction require verification.",
+    "Activity effort allocation follows Forecast 1, with 90%/IFC split into design/drafting and independently checked release for this test. Resource pools and planned approvals, orders, and windows are illustrative demonstration inputs.",
+    "The example applies the 20-week PG&E v2 planning assumption to each listed material. The FRP order date deliberately demonstrates a late delivery.",
+    "The PM submission fields are a demonstration assembled from Forecast 1 pp. 2–3 and illustrative dates for 0% design and last order. No signed PM submission, AA document, business case or actual progress was supplied.",
+    "Outage clearance is assumed to finish Nov 17, allowing the crew to start Nov 18. The illustrative crew calendar also excludes Nov 26. Neither outage clearance, staffing, holidays nor supplier delivery is confirmed.",
+    "Procurement examples assume transit is included in the 20-week planning lead. Supply Chain has not validated that assumption. The dates differ from Forecast 1's 14-week ACSR case. Header Fixed p.4 lists Jun 28 as order-by and May 29 as buffered at a Dec 15 need; the published single-buffer formula gives Jul 28 and Jun 28 for that need. Do not deduct a second buffer to reproduce the printed result.",
+    "Department-level selections and demonstration task links below are illustrative. Source wording T-Line + Distribution does not identify all six departments.",
+    "What-if only: fiber engineering and vendor final design are entered together. Vendor availability, 6 hours per workday, acquisition start and 3 workdays of fiber review are illustrative. Engineering interface and affected pole counts require an engineer decision.",
+    "The crew coordinator's assumed Nov 17 readiness and the Nov 18–Dec 15 work window are entered separately. A longer window or a crew change needs a new commitment."
+  ],
+  "delivery_setup": {
+    "stakeholders": [
+      {
+        "name": "Transmission planning",
+        "involved": null
+      },
+      {
+        "name": "Distribution planning",
+        "involved": true,
+        "review_task": "design_30",
+        "owner": "Distribution planner",
+        "needed_for": "ifc"
+      },
+      {
+        "name": "Transmission operations",
+        "involved": true,
+        "review_task": "outage_release",
+        "owner": "Outage coordinator",
+        "needed_for": "in_service"
+      },
+      {
+        "name": "Distribution operations",
+        "involved": null
+      },
+      {
+        "name": "Fiber engineering",
+        "involved": true,
+        "duration_workdays": 3,
+        "owner": "Fiber engineer",
+        "needed_for": "ifc",
+        "affected_tasks": [
+          "release_ifc"
+        ],
+        "depends_on": [
+          "final_design"
+        ],
+        "effect": "Three workdays to review clearances after final design, before checking and release.",
+        "review_task": "review_fiber_engineering"
+      },
+      {
+        "name": "Substation engineering",
+        "involved": false
+      }
+    ],
+    "contracted_engineering": true
+  },
+  "complexity": {
+    "class": "high",
+    "inferred_class": "high",
+    "override": null,
+    "high_triggers": [
+      "outage",
+      "listed long-lead material",
+      "distribution/fiber interface"
+    ],
+    "very_high_triggers": [],
+    "open_policy": "PG&E has not specified the large-structure-count threshold."
+  },
+  "engineering_hours": {
+    "interface": {
+      "rate_key": "distribution",
+      "base_hours": 672,
+      "low": 756,
+      "expected": 756,
+      "high": 756,
+      "adders": [
+        {
+          "kind": "frp",
+          "structures": 42,
+          "low_rate": 2,
+          "expected_rate": 2,
+          "high_rate": 2
+        }
+      ],
+      "scope": "Structure-based planning method; Header Fixed pp. 4–5 includes construction support and closeout.",
+      "unapplied_percentage_ranges": {}
+    },
+    "task_based": {
+      "hours": 766.5,
+      "known_hours": 766.5,
+      "breakdown": {
+        "existing_poles": 168,
+        "replacement_poles": 462,
+        "estimate_qc_poles": 10.5,
+        "sketches_to_draft": 84,
+        "sheets_to_check": 42
+      },
+      "missing_quantities": [],
+      "scope": "Existing and replacement modeling, drafting, checking, and estimate QC"
+    },
+    "open_inputs": []
+  },
+  "supplied_benchmark_refs": [
+    {
+      "id": 3,
+      "name": "Distribution underbuild pole job",
+      "hours_per_structure": 16,
+      "comparison": "115 kV, 45 structures, 3 miles, rural flat, Tier 2, standard permit, transmission and distribution. FRP scope differs."
+    }
+  ],
+  "status": "infeasible_as_entered",
+  "external_ifc": "2027-09-30",
+  "buffered_ifc": "2027-08-16",
+  "policy": {
+    "id": "meeting_2026_11_13",
+    "label": "November 13, 2026 working direction",
+    "status": "provisional; pending PG&E engineering confirmation",
+    "contractor_allowance_months": 3.5,
+    "contractor_allowance_days": 106,
+    "ifc_buffer_days": 45,
+    "procurement_buffer_days": 14,
+    "delivery_before_construction_days": 210,
+    "assumptions": [
+      "Buffer units are calendar days. The 45-day pairing applies to IFC only until PG&E identifies the other paired milestones.",
+      "Use v2 design and permit offsets from the internal IFC target. Include the two-week procurement allowance once before the order deadline.",
+      "Use the earlier of the policy delivery target and the entered site need-by for ordering. A later receipt that still meets the site need misses a planning target."
+    ]
+  },
+  "construction_start": "2027-11-18",
+  "external_ifc_forecast": "2027-12-04",
+  "external_ifc_forecast_basis": "paired planning date: physical IFC completion plus 45 calendar days",
+  "external_ifc_days_after_target": 65,
+  "physical_ifc_days_after_external_target": 20,
+  "window_conflicts": {
+    "construction": {
+      "window_end": "2027-12-15",
+      "earliest_start": "2027-11-30",
+      "earliest_finish_without_window": "2027-12-23",
+      "gap_days": 8,
+      "constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ]
+    }
+  },
+  "milestones": {
+    "scoping_complete": {
+      "label": "Scoping complete",
+      "source_label": null,
+      "submitted": null,
+      "required": "2027-03-01",
+      "forecast_or_actual": "2027-03-16",
+      "forecast": "2027-03-16",
+      "actual_date": null,
+      "days_after_required": 15,
+      "days_after_submitted": null,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "confirmed_dependencies": false,
+      "task": "scoping"
+    },
+    "design30": {
+      "label": "Walkdown / 30% design",
+      "source_label": "30% design complete",
+      "submitted": "2027-04-27",
+      "required": "2027-03-29",
+      "forecast_or_actual": "2027-04-13",
+      "forecast": "2027-04-13",
+      "actual_date": null,
+      "days_after_required": 15,
+      "days_after_submitted": -14,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "preliminary_design"
+      ],
+      "confirmed_dependencies": false,
+      "task": "design_30"
+    },
+    "design60": {
+      "label": "60% design (name and deliverable pending PG&E confirmation)",
+      "source_label": "60% design complete",
+      "submitted": "2027-06-22",
+      "required": "2027-06-07",
+      "forecast_or_actual": "2027-05-24",
+      "forecast": "2027-05-24",
+      "actual_date": null,
+      "days_after_required": -14,
+      "days_after_submitted": -29,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "confirmed_dependencies": false,
+      "task": "detailed_design"
+    },
+    "ifc": {
+      "label": "Issued for Construction (IFC)",
+      "source_label": "External Target IFC",
+      "submitted": "2027-09-30",
+      "required": "2027-08-16",
+      "forecast_or_actual": "2027-10-20",
+      "forecast": "2027-10-20",
+      "actual_date": null,
+      "days_after_required": 65,
+      "days_after_submitted": 65,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "review_fiber_engineering"
+      ],
+      "confirmed_dependencies": false,
+      "task": "release_ifc"
+    },
+    "permit_submit:county": {
+      "label": "Permit submitted / county",
+      "source_label": null,
+      "submitted": null,
+      "required": "2027-05-24",
+      "forecast_or_actual": "2027-05-25",
+      "forecast": "2027-05-25",
+      "actual_date": null,
+      "days_after_required": 1,
+      "days_after_submitted": null,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "entered gate date"
+      ],
+      "confirmed_dependencies": false,
+      "task": "permit_submission"
+    },
+    "permit_ready:county": {
+      "label": "Permit package ready / county",
+      "source_label": null,
+      "submitted": null,
+      "required": "2027-05-10",
+      "forecast_or_actual": "2027-05-20",
+      "forecast": "2027-05-20",
+      "actual_date": null,
+      "days_after_required": 10,
+      "days_after_submitted": null,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "confirmed_dependencies": false,
+      "task": "permit_package"
+    },
+    "in_service": {
+      "label": "In service",
+      "source_label": "Target in-service",
+      "submitted": "2027-12-15",
+      "required": "2027-12-15",
+      "forecast_or_actual": null,
+      "forecast": null,
+      "actual_date": null,
+      "days_after_required": null,
+      "days_after_submitted": null,
+      "actual": false,
+      "conditional_date_without_window": "2027-12-23",
+      "conditional_days_after_submitted": 8,
+      "controlling_constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ],
+      "confirmed_dependencies": false,
+      "task": "construction"
+    },
+    "construction_start": {
+      "label": "Construction start",
+      "source_label": "Construction / energization start",
+      "submitted": "2027-11-18",
+      "required": "2027-11-18",
+      "forecast_or_actual": null,
+      "forecast": null,
+      "actual_date": null,
+      "days_after_required": null,
+      "days_after_submitted": null,
+      "actual": false,
+      "conditional_date_without_window": "2027-11-30",
+      "conditional_days_after_submitted": 12,
+      "controlling_constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ],
+      "confirmed_dependencies": false,
+      "task": "construction"
+    },
+    "kickoff": {
+      "label": "Project kickoff",
+      "source_label": "Recommended kickoff",
+      "submitted": "2027-03-02",
+      "required": null,
+      "forecast_or_actual": "2027-03-01",
+      "forecast": "2027-03-01",
+      "actual_date": null,
+      "days_after_required": null,
+      "days_after_submitted": -1,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "confirmed_dependencies": false,
+      "task": "scoping"
+    },
+    "engineering_start": {
+      "label": "Engineering start / 0% design",
+      "source_label": "Engineering and Design Start (0%)",
+      "submitted": "2027-03-01",
+      "required": null,
+      "forecast_or_actual": "2027-03-01",
+      "forecast": "2027-03-01",
+      "actual_date": null,
+      "days_after_required": null,
+      "days_after_submitted": 0,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "confirmed_dependencies": false,
+      "task": "scoping"
+    },
+    "materials_ordered": {
+      "label": "Materials ordered",
+      "source_label": "All material orders placed",
+      "submitted": "2027-07-12",
+      "required": null,
+      "forecast_or_actual": "2027-07-12",
+      "forecast": "2027-07-12",
+      "actual_date": null,
+      "days_after_required": null,
+      "days_after_submitted": 0,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "frp"
+      ],
+      "confirmed_dependencies": false,
+      "task": null
+    },
+    "materials_delivered": {
+      "label": "Materials delivered",
+      "source_label": "Material need-by",
+      "submitted": "2027-11-17",
+      "required": null,
+      "forecast_or_actual": "2027-11-29",
+      "forecast": "2027-11-29",
+      "actual_date": null,
+      "days_after_required": null,
+      "days_after_submitted": 12,
+      "actual": false,
+      "conditional_date_without_window": null,
+      "conditional_days_after_submitted": null,
+      "controlling_constraints": [
+        "frp"
+      ],
+      "confirmed_dependencies": false,
+      "task": null
+    }
+  },
+  "materials": {
+    "acsr": {
+      "entered_site_need_by": "2027-11-17",
+      "policy_delivery_target": "2027-04-22",
+      "shipping_basis": "included",
+      "shipping_days": null,
+      "supplier_confirmed": false,
+      "supplier_receipt_entered": null,
+      "supplier_lead_confirmed": null,
+      "buffered_order_by": "2026-11-19",
+      "actual_order": null,
+      "order_status": "planned",
+      "release_task": "design_30",
+      "release_ready": "2027-04-13",
+      "ordering_constraints": [
+        "planned order 2027-06-01"
+      ],
+      "earliest_delivery_from_release": "2027-08-31",
+      "release_days_after_action": 145,
+      "need_by": "2027-04-22",
+      "need_basis": "proposed construction start minus 210 calendar days",
+      "policy_lead_weeks": 20,
+      "supplier_lead_weeks_entered": null,
+      "effective_lead_weeks": 20,
+      "unbuffered_order_by": "2026-12-03",
+      "policy_order_by": "2026-11-19",
+      "with_entered_lead_order_by": "2026-11-19",
+      "prior_workday_if_needed": null,
+      "tsp_engineering_start_by": null,
+      "planned_order": "2027-06-01",
+      "modeled_order": "2027-06-01",
+      "forecast_receipt": "2027-10-19",
+      "receipt_confirmed": false,
+      "received": false
+    },
+    "frp": {
+      "entered_site_need_by": "2027-11-17",
+      "policy_delivery_target": "2027-04-22",
+      "shipping_basis": "included",
+      "shipping_days": null,
+      "supplier_confirmed": false,
+      "supplier_receipt_entered": null,
+      "supplier_lead_confirmed": null,
+      "buffered_order_by": "2026-11-19",
+      "actual_order": null,
+      "order_status": "planned",
+      "release_task": "design_30",
+      "release_ready": "2027-04-13",
+      "ordering_constraints": [
+        "planned order 2027-07-12"
+      ],
+      "earliest_delivery_from_release": "2027-08-31",
+      "release_days_after_action": 145,
+      "need_by": "2027-04-22",
+      "need_basis": "proposed construction start minus 210 calendar days",
+      "policy_lead_weeks": 20,
+      "supplier_lead_weeks_entered": null,
+      "effective_lead_weeks": 20,
+      "unbuffered_order_by": "2026-12-03",
+      "policy_order_by": "2026-11-19",
+      "with_entered_lead_order_by": "2026-11-19",
+      "prior_workday_if_needed": null,
+      "tsp_engineering_start_by": null,
+      "planned_order": "2027-07-12",
+      "modeled_order": "2027-07-12",
+      "forecast_receipt": "2027-11-29",
+      "receipt_confirmed": false,
+      "received": false
+    }
+  },
+  "activity_forecast": {
+    "scoping": {
+      "start": "2027-03-01",
+      "finish": "2027-03-16",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": []
+    },
+    "preliminary_design": {
+      "start": "2027-03-17",
+      "finish": "2027-04-07",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "scoping"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "scoping"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "scoping"
+      ]
+    },
+    "design_30": {
+      "start": "2027-04-08",
+      "finish": "2027-04-13",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "preliminary_design"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "preliminary_design"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "preliminary_design"
+      ]
+    },
+    "detailed_design": {
+      "start": "2027-04-26",
+      "finish": "2027-05-24",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "design_30"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "design_30"
+      ]
+    },
+    "permit_package": {
+      "start": "2027-05-10",
+      "finish": "2027-05-20",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "design_30"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "design_30"
+      ]
+    },
+    "permit_submission": {
+      "start": null,
+      "finish": "2027-05-25",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "permit_package"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered gate date"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "permit_package"
+      ]
+    },
+    "county_approval": {
+      "start": null,
+      "finish": "2027-06-22",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "permit_submission"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered gate date"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "permit_submission"
+      ]
+    },
+    "contract_acquisition_ready": {
+      "start": null,
+      "finish": "2027-08-17",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered gate date"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": []
+    },
+    "final_design": {
+      "start": "2027-08-25",
+      "finish": "2027-10-01",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "detailed_design",
+        "contract_acquisition_ready"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "contract_acquisition_ready",
+        "vendor available from 2027-08-25"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "contract_acquisition_ready"
+      ]
+    },
+    "review_fiber_engineering": {
+      "start": "2027-10-04",
+      "finish": "2027-10-06",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "final_design"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "final_design"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "final_design"
+      ]
+    },
+    "release_ifc": {
+      "start": "2027-10-07",
+      "finish": "2027-10-20",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "final_design",
+        "design_30",
+        "review_fiber_engineering"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "review_fiber_engineering"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "review_fiber_engineering"
+      ]
+    },
+    "outage_release": {
+      "start": null,
+      "finish": "2027-11-17",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered gate date"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": []
+    },
+    "crew_availability": {
+      "start": null,
+      "finish": "2027-11-17",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "entered gate date"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": []
+    },
+    "delivery:acsr": {
+      "start": null,
+      "finish": "2027-10-19",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "design_30"
+      ]
+    },
+    "delivery:frp": {
+      "start": null,
+      "finish": "2027-11-29",
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "design_30"
+      ]
+    },
+    "construction": {
+      "start": null,
+      "finish": null,
+      "confirmed": false,
+      "actual": false,
+      "depends_on": [
+        "release_ifc",
+        "county_approval",
+        "delivery:acsr",
+        "delivery:frp",
+        "outage_release",
+        "crew_availability"
+      ],
+      "actual_start": null,
+      "actual_finish": null,
+      "controlling_constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ],
+      "undated_prerequisites": [],
+      "latest_dated_prerequisites": [
+        "delivery:frp"
+      ]
+    }
+  },
+  "scheduled_hours_by_pool": {
+    "design": 565.0,
+    "checking": 40.0,
+    "vendor": 162.0
+  },
+  "risks": [
+    {
+      "level": "blocking",
+      "code": "external_ifc_miss",
+      "target": "ifc",
+      "message": "IFC completion exceeds the external target.",
+      "action": "Review recovery options and escalate the forecast miss.",
+      "calendar_days": 20,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "review_fiber_engineering"
+      ],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "ifc",
+      "id": "calc:external_ifc_miss:ifc",
+      "evidence": "ifc — submitted 2027-09-30; required 2027-08-16; forecast or actual 2027-10-20; controlled by review_fiber_engineering",
+      "impact": "20 calendar days",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "milestone_miss",
+      "target": "design30",
+      "message": "The entered plan is 15 calendar days beyond 2027-03-29.",
+      "action": "Review the linked activity, prerequisites and resource availability.",
+      "calendar_days": 15,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "preliminary_design"
+      ],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "design30",
+      "id": "calc:milestone_miss:design30",
+      "evidence": "design30 — submitted 2027-04-27; required 2027-03-29; forecast or actual 2027-04-13; controlled by preliminary_design",
+      "impact": "15 calendar days",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "milestone_miss",
+      "target": "scoping_complete",
+      "message": "The entered plan is 15 calendar days beyond 2027-03-01.",
+      "action": "Review the linked activity, prerequisites and resource availability.",
+      "calendar_days": 15,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "scoping_complete",
+      "id": "calc:milestone_miss:scoping_complete",
+      "evidence": "scoping_complete — required 2027-03-01; forecast or actual 2027-03-16; controlled by entered earliest start",
+      "impact": "15 calendar days",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "delivery_miss",
+      "target": "frp",
+      "message": "Delivery 2027-11-29 misses the applicable site or construction date 2027-11-17.",
+      "action": "Confirm expediting or a revised site sequence.",
+      "calendar_days": 12,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "planned order 2027-07-12",
+        "site delivery 2027-11-29"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:delivery_miss:frp",
+      "evidence": "frp — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-07-12; forecast receipt 2027-11-29; entered site need by 2027-11-17; controlled by planned order 2027-07-12, site delivery 2027-11-29",
+      "impact": "12 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "submitted_milestone_miss",
+      "target": "materials_delivered",
+      "message": "The entered plan misses the submitted date 2027-11-17.",
+      "action": "Review controlling prerequisites with the PM and record a recovery decision.",
+      "calendar_days": 12,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "frp"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "materials_delivered",
+      "id": "calc:submitted_milestone_miss:materials_delivered",
+      "evidence": "materials_delivered — submitted 2027-11-17; forecast or actual 2027-11-29; controlled by frp",
+      "impact": "12 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "submitted_start_unattainable",
+      "target": "construction_start",
+      "message": "Even with a longer work window, the earliest start 2027-11-30 misses the PM's 2027-11-18 start.",
+      "action": "Review the controlling delivery, crew or outage date with its owner.",
+      "calendar_days": 12,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "construction_start",
+      "id": "calc:submitted_start_unattainable:construction_start",
+      "evidence": "construction_start — submitted 2027-11-18; required 2027-11-18; controlled by delivery:frp, entered work window ends 2027-12-15",
+      "impact": "12 calendar days",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "milestone_miss",
+      "target": "permit_ready:county",
+      "message": "The entered plan is 10 calendar days beyond 2027-05-10.",
+      "action": "Review the linked activity, prerequisites and resource availability.",
+      "calendar_days": 10,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "entered earliest start"
+      ],
+      "category": "permitting",
+      "origin": "Calculated check",
+      "affected_milestone": "permit_ready:county",
+      "id": "calc:milestone_miss:permit_ready:county",
+      "evidence": "permit_ready:county — required 2027-05-10; forecast or actual 2027-05-20; controlled by entered earliest start",
+      "impact": "10 calendar days",
+      "owner": "Permit coordinator",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "capacity_or_window",
+      "target": "construction",
+      "message": "Work would finish 2027-12-23, 8 calendar days beyond the 2027-12-15 window, assuming the same daily capacity continued.",
+      "action": "Advance the controlling prerequisite, resequence work, or obtain a longer window.",
+      "calendar_days": 8,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ],
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service, construction_start",
+      "id": "calc:capacity_or_window:construction",
+      "evidence": "construction — latest dated prerequisites delivery:frp; controlled by delivery:frp, entered work window ends 2027-12-15",
+      "impact": "8 calendar days",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "blocking",
+      "code": "milestone_miss",
+      "target": "permit_submit:county",
+      "message": "The entered plan is 1 calendar day beyond 2027-05-24.",
+      "action": "Review the linked activity, prerequisites and resource availability.",
+      "calendar_days": 1,
+      "conflict_type": "entered_plan_miss",
+      "controlling_constraints": [
+        "entered gate date"
+      ],
+      "category": "permitting",
+      "origin": "Calculated check",
+      "affected_milestone": "permit_submit:county",
+      "id": "calc:milestone_miss:permit_submit:county",
+      "evidence": "permit_submit:county — required 2027-05-24; forecast or actual 2027-05-25; controlled by entered gate date",
+      "impact": "1 calendar days",
+      "owner": "Permit coordinator",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "contract_capacity_unconfirmed",
+      "target": "final_design",
+      "message": "Vendor capacity is unconfirmed.",
+      "action": "Confirm productive hours and availability with the vendor.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "ifc, in_service, construction_start",
+      "id": "calc:contract_capacity_unconfirmed:final_design",
+      "evidence": "final_design — start 2027-08-25; finish 2027-10-01; latest dated prerequisites contract_acquisition_ready",
+      "impact": "Vendor capacity is unconfirmed.",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "fiber_clearance_review",
+      "target": "Fiber engineering",
+      "message": "GO 95 clearance and possible pole replacements await engineering review.",
+      "action": "Record the engineer's determination and revise quantities and linked tasks if needed.",
+      "calendar_days": null,
+      "owner": "Fiber engineer",
+      "affected_milestone": "ifc",
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "id": "calc:fiber_clearance_review:Fiber engineering",
+      "evidence": "Fiber engineering — GO 95 clearance and possible pole replacements await engineering review.",
+      "impact": "GO 95 clearance and possible pole replacements await engineering review.",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "material_unverified",
+      "target": "acsr",
+      "message": "Delivery date is provisional.",
+      "action": "Confirm procurement status and site delivery with the supplier.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:material_unverified:acsr",
+      "evidence": "acsr — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-06-01; forecast receipt 2027-10-19; entered site need by 2027-11-17",
+      "impact": "Delivery date is provisional.",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "material_unverified",
+      "target": "frp",
+      "message": "Delivery date is provisional.",
+      "action": "Confirm procurement status and site delivery with the supplier.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:material_unverified:frp",
+      "evidence": "frp — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-07-12; forecast receipt 2027-11-29; entered site need by 2027-11-17",
+      "impact": "Delivery date is provisional.",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "missing_forecast_date",
+      "target": "construction_start",
+      "message": "This milestone has no achievable date.",
+      "action": "Connect it to an activity and resolve missing prerequisites or the limiting window.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "construction_start",
+      "id": "calc:missing_forecast_date:construction_start",
+      "evidence": "construction_start — submitted 2027-11-18; required 2027-11-18; controlled by delivery:frp, entered work window ends 2027-12-15",
+      "impact": "This milestone has no achievable date.",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "missing_forecast_date",
+      "target": "in_service",
+      "message": "This milestone has no achievable date.",
+      "action": "Connect it to an activity and resolve missing prerequisites or the limiting window.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [
+        "delivery:frp",
+        "entered work window ends 2027-12-15"
+      ],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:missing_forecast_date:in_service",
+      "evidence": "in_service — submitted 2027-12-15; required 2027-12-15; controlled by delivery:frp, entered work window ends 2027-12-15",
+      "impact": "This milestone has no achievable date.",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "resource_capacity_unconfirmed",
+      "target": "detailed_design",
+      "message": "Availability of resource design is unconfirmed.",
+      "action": "Confirm the staffing or crew calendar and rerun the forecast.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [
+        "design"
+      ],
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "design60, ifc, in_service, construction_start",
+      "id": "calc:resource_capacity_unconfirmed:detailed_design",
+      "evidence": "detailed_design — start 2027-04-26; finish 2027-05-24; latest dated prerequisites design_30; controlled by design",
+      "impact": "Availability of resource design is unconfirmed.",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "resource_capacity_unconfirmed",
+      "target": "preliminary_design",
+      "message": "Availability of resource design is unconfirmed.",
+      "action": "Confirm the staffing or crew calendar and rerun the forecast.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [
+        "design"
+      ],
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "design30, design60, ifc, permit_submit:county, permit_ready:county, in_service, construction_start",
+      "id": "calc:resource_capacity_unconfirmed:preliminary_design",
+      "evidence": "preliminary_design — start 2027-03-17; finish 2027-04-07; latest dated prerequisites scoping; controlled by design",
+      "impact": "Availability of resource design is unconfirmed.",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "resource_capacity_unconfirmed",
+      "target": "release_ifc",
+      "message": "Availability of resource checking is unconfirmed.",
+      "action": "Confirm the staffing or crew calendar and rerun the forecast.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [
+        "checking"
+      ],
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "ifc, in_service, construction_start",
+      "id": "calc:resource_capacity_unconfirmed:release_ifc",
+      "evidence": "release_ifc — start 2027-10-07; finish 2027-10-20; latest dated prerequisites review_fiber_engineering; controlled by checking",
+      "impact": "Availability of resource checking is unconfirmed.",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "resource_capacity_unconfirmed",
+      "target": "scoping",
+      "message": "Availability of resource design is unconfirmed.",
+      "action": "Confirm the staffing or crew calendar and rerun the forecast.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [
+        "design"
+      ],
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "scoping_complete, design30, design60, ifc, permit_submit:county, permit_ready:county, in_service, construction_start, kickoff, engineering_start",
+      "id": "calc:resource_capacity_unconfirmed:scoping",
+      "evidence": "scoping — start 2027-03-01; finish 2027-03-16; controlled by design",
+      "impact": "Availability of resource design is unconfirmed.",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "stakeholder_inputs_pending",
+      "target": "stakeholders",
+      "message": "Involvement is unanswered for Transmission planning, Distribution operations.",
+      "action": "Record required or not required with each department.",
+      "calendar_days": null,
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "Engineer to identify",
+      "id": "calc:stakeholder_inputs_pending:stakeholders",
+      "evidence": "stakeholders — Involvement is unanswered for Transmission planning, Distribution operations.",
+      "impact": "Involvement is unanswered for Transmission planning, Distribution operations.",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "unverified_gate",
+      "target": "contract_acquisition_ready",
+      "message": "The external gate lacks a confirmed date or prerequisite.",
+      "action": "Confirm the gate with its owner and update the plan.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "engineering_resources",
+      "origin": "Calculated check",
+      "affected_milestone": "ifc, in_service, construction_start",
+      "id": "calc:unverified_gate:contract_acquisition_ready",
+      "evidence": "contract_acquisition_ready — finish 2027-08-17",
+      "impact": "The external gate lacks a confirmed date or prerequisite.",
+      "owner": "Engineering supervisor",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "unverified_gate",
+      "target": "county_approval",
+      "message": "The external gate lacks a confirmed date or prerequisite.",
+      "action": "Confirm the gate with its owner and update the plan.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "permitting",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service, construction_start",
+      "id": "calc:unverified_gate:county_approval",
+      "evidence": "county_approval — finish 2027-06-22; latest dated prerequisites permit_submission",
+      "impact": "The external gate lacks a confirmed date or prerequisite.",
+      "owner": "Permit coordinator",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "unverified_gate",
+      "target": "crew_availability",
+      "message": "The external gate lacks a confirmed date or prerequisite.",
+      "action": "Confirm the gate with its owner and update the plan.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service, construction_start",
+      "id": "calc:unverified_gate:crew_availability",
+      "evidence": "crew_availability — finish 2027-11-17",
+      "impact": "The external gate lacks a confirmed date or prerequisite.",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "unverified_gate",
+      "target": "outage_release",
+      "message": "The external gate lacks a confirmed date or prerequisite.",
+      "action": "Confirm the gate with its owner and update the plan.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "outage_clearances",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service, construction_start",
+      "id": "calc:unverified_gate:outage_release",
+      "evidence": "outage_release — finish 2027-11-17",
+      "impact": "The external gate lacks a confirmed date or prerequisite.",
+      "owner": "Outage coordinator",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "review",
+      "code": "unverified_gate",
+      "target": "permit_submission",
+      "message": "The external gate lacks a confirmed date or prerequisite.",
+      "action": "Confirm the gate with its owner and update the plan.",
+      "calendar_days": null,
+      "conflict_type": "missing_confirmation",
+      "controlling_constraints": [],
+      "category": "permitting",
+      "origin": "Calculated check",
+      "affected_milestone": "permit_submit:county, in_service, construction_start",
+      "id": "calc:unverified_gate:permit_submission",
+      "evidence": "permit_submission — finish 2027-05-25; latest dated prerequisites permit_package",
+      "impact": "The external gate lacks a confirmed date or prerequisite.",
+      "owner": "Permit coordinator",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "warning",
+      "code": "order_buffer_missed",
+      "target": "frp",
+      "message": "The order misses the buffered procurement date.",
+      "action": "Confirm an earlier order, expedite delivery, or resequence downstream work.",
+      "calendar_days": 235,
+      "conflict_type": "planning_buffer_miss",
+      "controlling_constraints": [
+        "planned order 2027-07-12"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:order_buffer_missed:frp",
+      "evidence": "frp — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-07-12; forecast receipt 2027-11-29; entered site need by 2027-11-17; controlled by planned order 2027-07-12",
+      "impact": "235 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "warning",
+      "code": "policy_delivery_buffer",
+      "target": "frp",
+      "message": "Receipt misses the meeting's advance delivery target.",
+      "action": "Ask Supply Chain whether earlier delivery or a documented exception is appropriate.",
+      "calendar_days": 221,
+      "conflict_type": "planning_buffer_miss",
+      "controlling_constraints": [
+        "planned order 2027-07-12",
+        "site delivery 2027-11-29"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:policy_delivery_buffer:frp",
+      "evidence": "frp — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-07-12; forecast receipt 2027-11-29; entered site need by 2027-11-17; controlled by planned order 2027-07-12, site delivery 2027-11-29",
+      "impact": "221 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "warning",
+      "code": "order_buffer_missed",
+      "target": "acsr",
+      "message": "The order misses the buffered procurement date.",
+      "action": "Confirm an earlier order, expedite delivery, or resequence downstream work.",
+      "calendar_days": 194,
+      "conflict_type": "planning_buffer_miss",
+      "controlling_constraints": [
+        "planned order 2027-06-01"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:order_buffer_missed:acsr",
+      "evidence": "acsr — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-06-01; forecast receipt 2027-10-19; entered site need by 2027-11-17; controlled by planned order 2027-06-01",
+      "impact": "194 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "warning",
+      "code": "policy_delivery_buffer",
+      "target": "acsr",
+      "message": "Receipt misses the meeting's advance delivery target.",
+      "action": "Ask Supply Chain whether earlier delivery or a documented exception is appropriate.",
+      "calendar_days": 180,
+      "conflict_type": "planning_buffer_miss",
+      "controlling_constraints": [
+        "planned order 2027-06-01",
+        "site delivery 2027-10-19"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:policy_delivery_buffer:acsr",
+      "evidence": "acsr — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-06-01; forecast receipt 2027-10-19; entered site need by 2027-11-17; controlled by planned order 2027-06-01, site delivery 2027-10-19",
+      "impact": "180 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "warning",
+      "code": "release_after_order_deadline",
+      "target": "acsr",
+      "message": "Engineering releases this item 2027-04-13, after the buffered action date 2026-11-19.",
+      "action": "Review an earlier material release package with engineering and procurement.",
+      "calendar_days": 145,
+      "conflict_type": "planning_buffer_miss",
+      "controlling_constraints": [
+        "design_30"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:release_after_order_deadline:acsr",
+      "evidence": "acsr — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-06-01; forecast receipt 2027-10-19; entered site need by 2027-11-17; controlled by design_30",
+      "impact": "145 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "warning",
+      "code": "release_after_order_deadline",
+      "target": "frp",
+      "message": "Engineering releases this item 2027-04-13, after the buffered action date 2026-11-19.",
+      "action": "Review an earlier material release package with engineering and procurement.",
+      "calendar_days": 145,
+      "conflict_type": "planning_buffer_miss",
+      "controlling_constraints": [
+        "design_30"
+      ],
+      "category": "material_lead_time",
+      "origin": "Calculated check",
+      "affected_milestone": "in_service",
+      "id": "calc:release_after_order_deadline:frp",
+      "evidence": "frp — need by 2027-04-22; buffered order by 2026-11-19; release ready 2027-04-13; modeled order 2027-07-12; forecast receipt 2027-11-29; entered site need by 2027-11-17; controlled by design_30",
+      "impact": "145 calendar days",
+      "owner": "Supply Chain",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    },
+    {
+      "level": "warning",
+      "code": "internal_ifc_buffer",
+      "target": "ifc",
+      "message": "Design reaches IFC after the internal planning deadline.",
+      "action": "Recover the internal reserve or record the engineer's review.",
+      "calendar_days": 65,
+      "conflict_type": "planning_buffer_miss",
+      "controlling_constraints": [
+        "review_fiber_engineering"
+      ],
+      "category": "schedule_coordination",
+      "origin": "Calculated check",
+      "affected_milestone": "ifc",
+      "id": "calc:internal_ifc_buffer:ifc",
+      "evidence": "ifc — submitted 2027-09-30; required 2027-08-16; forecast or actual 2027-10-20; controlled by review_fiber_engineering",
+      "impact": "65 calendar days",
+      "owner": "Project engineer",
+      "review_status": "pending",
+      "likelihood": "Pending"
+    }
+  ],
+  "stakeholder_reviews": [
+    {
+      "department": "Transmission planning",
+      "status": "pending",
+      "owner": null,
+      "review_task": null,
+      "affected_tasks": [],
+      "effect": null,
+      "scope_effect": null,
+      "clearance_effect": null,
+      "labor_hours": null,
+      "duration_workdays": null,
+      "resource": null,
+      "needed_for": null,
+      "forecast_finish": null,
+      "confirmed_dependencies": null
+    },
+    {
+      "department": "Distribution planning",
+      "status": "required",
+      "owner": "Distribution planner",
+      "review_task": "design_30",
+      "affected_tasks": [
+        "release_ifc",
+        "detailed_design",
+        "permit_package",
+        "delivery:acsr",
+        "delivery:frp"
+      ],
+      "effect": null,
+      "scope_effect": null,
+      "clearance_effect": null,
+      "labor_hours": null,
+      "duration_workdays": 4,
+      "resource": null,
+      "needed_for": "ifc",
+      "forecast_finish": "2027-04-13",
+      "confirmed_dependencies": false
+    },
+    {
+      "department": "Transmission operations",
+      "status": "required",
+      "owner": "Outage coordinator",
+      "review_task": "outage_release",
+      "affected_tasks": [
+        "construction"
+      ],
+      "effect": null,
+      "scope_effect": null,
+      "clearance_effect": null,
+      "labor_hours": null,
+      "duration_workdays": null,
+      "resource": null,
+      "needed_for": "in_service",
+      "forecast_finish": "2027-11-17",
+      "confirmed_dependencies": false
+    },
+    {
+      "department": "Distribution operations",
+      "status": "pending",
+      "owner": null,
+      "review_task": null,
+      "affected_tasks": [],
+      "effect": null,
+      "scope_effect": null,
+      "clearance_effect": null,
+      "labor_hours": null,
+      "duration_workdays": null,
+      "resource": null,
+      "needed_for": null,
+      "forecast_finish": null,
+      "confirmed_dependencies": null
+    },
+    {
+      "department": "Fiber engineering",
+      "status": "required",
+      "owner": "Fiber engineer",
+      "review_task": "review_fiber_engineering",
+      "affected_tasks": [
+        "release_ifc"
+      ],
+      "effect": "Three workdays to review clearances after final design, before checking and release.",
+      "scope_effect": null,
+      "clearance_effect": null,
+      "labor_hours": null,
+      "duration_workdays": 3,
+      "resource": null,
+      "needed_for": "ifc",
+      "forecast_finish": "2027-10-06",
+      "confirmed_dependencies": false
+    },
+    {
+      "department": "Substation engineering",
+      "status": "not required",
+      "owner": null,
+      "review_task": null,
+      "affected_tasks": [],
+      "effect": null,
+      "scope_effect": null,
+      "clearance_effect": null,
+      "labor_hours": null,
+      "duration_workdays": null,
+      "resource": null,
+      "needed_for": null,
+      "forecast_finish": null,
+      "confirmed_dependencies": null
+    }
+  ],
+  "legacy_stakeholder_inputs": [],
+  "fiber_review": {
+    "status": "required",
+    "engineer_review": "Project engineer and Fiber engineering",
+    "clearance_review": "Review applicable GO 95 clearances with the engineer.",
+    "scope_effect": "Check whether pole replacement quantities or review work change."
+  },
+  "contracting_review": {
+    "applicable": true,
+    "method": "provisional elapsed allowance",
+    "calendar_days": 106,
+    "allowance_months": 3.5,
+    "ready_date": "2027-08-17",
+    "ready_task": "contract_acquisition_ready",
+    "ready_tasks": [
+      "contract_acquisition_ready"
+    ],
+    "vendor_tasks": [
+      "final_design"
+    ],
+    "vendor_resources": {
+      "vendor": {
+        "hours_per_workday": 6,
+        "available_from": "2027-08-25",
+        "contracted": true,
+        "confirmed": false
+      }
+    },
+    "source": "Nov 13 AI-generated meeting notes. Default conversion: 3.5 × 365.25 / 12 = 106.53 days, rounded down to 106 calendar days as a prototype assumption for scope preparation, solicitation, vendor response and acquisition.",
+    "parallel_tasks": [
+      "scoping",
+      "preliminary_design",
+      "design_30",
+      "detailed_design",
+      "permit_package",
+      "permit_submission",
+      "county_approval",
+      "outage_release",
+      "crew_availability",
+      "delivery:acsr",
+      "delivery:frp"
+    ]
+  },
+  "historical_comparison": {
+    "entries_considered": 22,
+    "source": "TLine_Historical_Project_Database_and_Schedule_Benchmarks_v2.pdf, section 4, pages 2–3 (July 6, 2026).",
+    "evidence_label": "The source calls these seed benchmarks. It does not identify any rate as verified actual labor.",
+    "selection_method": "Prototype ranks up to three references with positive evidence. Each supplied field has equal weight. Structures and miles use smaller/larger; categories use agreement. An unreported seed field earns no match. The score measures similarity, not probability.",
+    "material_basis": "Material tags use the project name or type only. Missing tags are unknown. Listed tags do not establish a complete bill of materials.",
+    "project_characteristics": {
+      "project_type": "Pole Replacement",
+      "voltage_kv": 115,
+      "structures": 42,
+      "line_miles": 3.1,
+      "terrain": "Rural-flat",
+      "fire_tier": "Tier 2",
+      "permit": [
+        "standard"
+      ],
+      "interface": "distribution",
+      "materials": [
+        "conductor",
+        "frp"
+      ]
+    },
+    "matches": [
+      {
+        "id": 3,
+        "name": "Distribution underbuild pole job",
+        "hours_per_structure": 16,
+        "lead_category": "Medium",
+        "source_page": 2,
+        "score": 0.8779,
+        "matched": [
+          "project_type: Pole Replacement",
+          "voltage_kv: 115",
+          "terrain: Rural-flat",
+          "fire_tier: Tier 2",
+          "permit: Standard",
+          "interface: distribution"
+        ],
+        "differences": [
+          "structures: project 42, benchmark 45",
+          "line_miles: project 3.1, benchmark 3.0"
+        ],
+        "missing": [
+          "materials: benchmark field unavailable"
+        ],
+        "verified_actual_hours": null,
+        "verified_actual_record": null,
+        "reason": "project_type: Pole Replacement; voltage_kv: 115; terrain: Rural-flat; fire_tier: Tier 2; permit: Standard; interface: distribution; structures: 93% size similarity; line_miles: 97% size similarity"
+      },
+      {
+        "id": 8,
+        "name": "Reconductor with distribution",
+        "hours_per_structure": 15,
+        "lead_category": "Medium",
+        "source_page": 2,
+        "score": 0.7677,
+        "matched": [
+          "voltage_kv: 115",
+          "terrain: Rural-flat",
+          "fire_tier: Tier 2",
+          "permit: Standard",
+          "interface: distribution",
+          "materials: conductor"
+        ],
+        "differences": [
+          "project_type: project Pole Replacement, benchmark Reconductor",
+          "structures: project 42, benchmark 90",
+          "line_miles: project 3.1, benchmark 7.0"
+        ],
+        "missing": [],
+        "verified_actual_hours": null,
+        "verified_actual_record": null,
+        "reason": "voltage_kv: 115; terrain: Rural-flat; fire_tier: Tier 2; permit: Standard; interface: distribution; materials: conductor; structures: 47% size similarity; line_miles: 44% size similarity"
+      },
+      {
+        "id": 12,
+        "name": "Advanced conductor medium",
+        "hours_per_structure": 18,
+        "lead_category": "Long",
+        "source_page": 3,
+        "score": 0.6713,
+        "matched": [
+          "voltage_kv: 115",
+          "terrain: Rural-flat",
+          "fire_tier: Tier 2",
+          "permit: Standard",
+          "interface: distribution"
+        ],
+        "differences": [
+          "project_type: project Pole Replacement, benchmark Advanced Conductor",
+          "structures: project 42, benchmark 80",
+          "line_miles: project 3.1, benchmark 6.0",
+          "materials: project conductor, frp, benchmark advanced_conductor"
+        ],
+        "missing": [],
+        "verified_actual_hours": null,
+        "verified_actual_record": null,
+        "reason": "voltage_kv: 115; terrain: Rural-flat; fire_tier: Tier 2; permit: Standard; interface: distribution; structures: 52% size similarity; line_miles: 52% size similarity"
+      }
+    ],
+    "verified_actuals": []
+  },
+  "engineering_breakdown": {
+    "method": "interface",
+    "total_hours": 756,
+    "allocated_hours": 756,
+    "unallocated_hours": 0,
+    "phases": [
+      {
+        "phase": "scoping",
+        "hours": 113,
+        "basis": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "outside_selected_scope": false,
+        "separate_allowance": null
+      },
+      {
+        "phase": "design30",
+        "hours": 189,
+        "basis": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "outside_selected_scope": false,
+        "separate_allowance": null
+      },
+      {
+        "phase": "design60",
+        "hours": 189,
+        "basis": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "outside_selected_scope": false,
+        "separate_allowance": null
+      },
+      {
+        "phase": "ifc",
+        "hours": 151,
+        "basis": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "outside_selected_scope": false,
+        "separate_allowance": null
+      },
+      {
+        "phase": "construction_support",
+        "hours": 76,
+        "basis": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "outside_selected_scope": false,
+        "separate_allowance": {
+          "low": 40,
+          "high": 80,
+          "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+        }
+      },
+      {
+        "phase": "closeout",
+        "hours": 38,
+        "basis": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "outside_selected_scope": false,
+        "separate_allowance": {
+          "low": 16,
+          "high": 32,
+          "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+        }
+      }
+    ],
+    "scope": "Structure-based planning method; Header Fixed pp. 4–5 includes construction support and closeout.",
+    "interface_scope": "Structure-based planning method; Header Fixed pp. 4–5 includes construction support and closeout.",
+    "task_scope": "Existing and replacement modeling, drafting, checking, and estimate QC",
+    "task_components": [
+      {
+        "activity": "existing_poles",
+        "quantity": 42,
+        "unit": "assessed poles (existing model and quality check)",
+        "hours_per_unit": 4,
+        "hours": 168
+      },
+      {
+        "activity": "replacement_poles",
+        "quantity": 42,
+        "unit": "replacement poles (design and quality check)",
+        "hours_per_unit": 11,
+        "hours": 462
+      },
+      {
+        "activity": "estimate_qc_poles",
+        "quantity": 42,
+        "unit": "poles in estimate quality check",
+        "hours_per_unit": 0.25,
+        "hours": 10.5
+      },
+      {
+        "activity": "sketches_to_draft",
+        "quantity": 42,
+        "unit": "construction sketches drafted",
+        "hours_per_unit": 2,
+        "hours": 84
+      },
+      {
+        "activity": "sheets_to_check",
+        "quantity": 42,
+        "unit": "sketch sheets checked",
+        "hours_per_unit": 1,
+        "hours": 42
+      }
+    ],
+    "sources": {
+      "hours": "TLine_Forecast_Agent_Knowledge_Base_v2.pdf pp. 2–3",
+      "tasks": "Project Forecast Agent.pdf p. 1"
+    },
+    "interface_quantity": 42,
+    "interface_unit": "hours per structure",
+    "interface_rate": 16,
+    "adders": [
+      {
+        "kind": "frp",
+        "structures": 42,
+        "low_rate": 2,
+        "expected_rate": 2,
+        "high_rate": 2,
+        "unit": "hours per affected structure",
+        "hours_low": 84,
+        "hours_high": 84
+      }
+    ],
+    "unresolved_affected_structure_counts": [],
+    "unapplied_percentage_ranges": {},
+    "outside_design_allowances": {
+      "construction_support": {
+        "low": 40,
+        "high": 80,
+        "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+      },
+      "closeout": {
+        "low": 16,
+        "high": 32,
+        "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+      }
+    },
+    "open_inputs": []
+  },
+  "conductor_option_review": null,
+  "input_snapshot": {
+    "name": "North Valley Rebuild — prototype scenario",
+    "as_of": "2026-11-19",
+    "target_ifc": "2027-09-30",
+    "target_in_service": "2027-12-15",
+    "material_need_by": "2027-11-17",
+    "interface": "distribution",
+    "outage_required": true,
+    "phase_count": 3,
+    "complexity_inputs": {
+      "routine_pole_replacement": false,
+      "tier3": false,
+      "mountainous": false,
+      "major_relocation_or_new_line": false
+    },
+    "assumptions": [
+      "Project quantities and target dates are from the North Valley examples. The 11/17 material need-by is the assumption in Forecast 1. The header-fixed example instead uses 12/15.",
+      "Standard permitting is a test classification from the header-fixed example. Exact county scope and jurisdiction require verification.",
+      "Activity effort allocation follows Forecast 1, with 90%/IFC split into design/drafting and independently checked release for this test. Resource pools and planned approvals, orders, and windows are illustrative demonstration inputs.",
+      "The example applies the 20-week PG&E v2 planning assumption to each listed material. The FRP order date deliberately demonstrates a late delivery.",
+      "The PM submission fields are a demonstration assembled from Forecast 1 pp. 2–3 and illustrative dates for 0% design and last order. No signed PM submission, AA document, business case or actual progress was supplied.",
+      "Outage clearance is assumed to finish Nov 17, allowing the crew to start Nov 18. The illustrative crew calendar also excludes Nov 26. Neither outage clearance, staffing, holidays nor supplier delivery is confirmed.",
+      "Procurement examples assume transit is included in the 20-week planning lead. Supply Chain has not validated that assumption. The dates differ from Forecast 1's 14-week ACSR case. Header Fixed p.4 lists Jun 28 as order-by and May 29 as buffered at a Dec 15 need; the published single-buffer formula gives Jul 28 and Jun 28 for that need. Do not deduct a second buffer to reproduce the printed result.",
+      "Department-level selections and demonstration task links below are illustrative. Source wording T-Line + Distribution does not identify all six departments.",
+      "What-if only: fiber engineering and vendor final design are entered together. Vendor availability, 6 hours per workday, acquisition start and 3 workdays of fiber review are illustrative. Engineering interface and affected pole counts require an engineer decision.",
+      "The crew coordinator's assumed Nov 17 readiness and the Nov 18–Dec 15 work window are entered separately. A longer window or a crew change needs a new commitment."
+    ],
+    "benchmark_refs": [
+      {
+        "id": 3,
+        "name": "Distribution underbuild pole job",
+        "hours_per_structure": 16,
+        "comparison": "115 kV, 45 structures, 3 miles, rural flat, Tier 2, standard permit, transmission and distribution. FRP scope differs."
+      }
+    ],
+    "engineering_hours": {
+      "structures": 42,
+      "scope": "Structure-based planning method; Header Fixed pp. 4–5 includes construction support and closeout.",
+      "material_adders": {
+        "frp": {
+          "structures": 42
+        }
+      },
+      "task_quantities": {
+        "existing_poles": 42,
+        "replacement_poles": 42,
+        "estimate_qc_poles": 42,
+        "sketches_to_draft": 42,
+        "sheets_to_check": 42
+      },
+      "task_scope": "Existing and replacement modeling, drafting, checking, and estimate QC",
+      "phase_allocation": {
+        "method": "interface",
+        "source": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "hours": {
+          "scoping": 113,
+          "design30": 189,
+          "design60": 189,
+          "ifc": 151,
+          "construction_support": 76,
+          "closeout": 38
+        }
+      },
+      "outside_design_allowances": {
+        "construction_support": {
+          "low": 40,
+          "high": 80,
+          "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+        },
+        "closeout": {
+          "low": 16,
+          "high": 32,
+          "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+        }
+      }
+    },
+    "permits": [
+      {
+        "id": "county",
+        "category": "standard",
+        "approval_task": "county_approval",
+        "needed_for": "in_service"
+      }
+    ],
+    "materials": [
+      {
+        "id": "acsr",
+        "kind": "conductor",
+        "planned_order": "2027-06-01",
+        "release_task": "design_30",
+        "shipping_basis": "included"
+      },
+      {
+        "id": "frp",
+        "kind": "frp",
+        "planned_order": "2027-07-12",
+        "release_task": "design_30",
+        "shipping_basis": "included"
+      }
+    ],
+    "stakeholders": [
+      {
+        "name": "Transmission planning",
+        "involved": null
+      },
+      {
+        "name": "Distribution planning",
+        "involved": true,
+        "review_task": "design_30",
+        "owner": "Distribution planner",
+        "needed_for": "ifc"
+      },
+      {
+        "name": "Transmission operations",
+        "involved": true,
+        "review_task": "outage_release",
+        "owner": "Outage coordinator",
+        "needed_for": "in_service"
+      },
+      {
+        "name": "Distribution operations",
+        "involved": null
+      },
+      {
+        "name": "Fiber engineering",
+        "involved": true,
+        "duration_workdays": 3,
+        "owner": "Fiber engineer",
+        "needed_for": "ifc",
+        "affected_tasks": [
+          "release_ifc"
+        ],
+        "depends_on": [
+          "final_design"
+        ],
+        "effect": "Three workdays to review clearances after final design, before checking and release."
+      },
+      {
+        "name": "Substation engineering",
+        "involved": false
+      }
+    ],
+    "contracted_engineering": true,
+    "resources": {
+      "design": {
+        "hours_per_workday": 12,
+        "confirmed": false
+      },
+      "checking": {
+        "hours_per_workday": 4,
+        "confirmed": false
+      },
+      "vendor": {
+        "hours_per_workday": 6,
+        "available_from": "2027-08-25",
+        "contracted": true,
+        "confirmed": false
+      }
+    },
+    "holidays": [
+      "2027-05-31",
+      "2027-07-05",
+      "2027-09-06",
+      "2027-11-25",
+      "2027-11-26"
+    ],
+    "tasks": [
+      {
+        "id": "scoping",
+        "hours": 135,
+        "resource": "design",
+        "earliest_start": "2027-03-01"
+      },
+      {
+        "id": "preliminary_design",
+        "hours": 185,
+        "resource": "design",
+        "depends_on": [
+          "scoping"
+        ]
+      },
+      {
+        "id": "design_30",
+        "workdays": 4,
+        "depends_on": [
+          "preliminary_design"
+        ]
+      },
+      {
+        "id": "detailed_design",
+        "hours": 245,
+        "resource": "design",
+        "earliest_start": "2027-04-26",
+        "depends_on": [
+          "design_30"
+        ]
+      },
+      {
+        "id": "permit_package",
+        "workdays": 9,
+        "earliest_start": "2027-05-10",
+        "depends_on": [
+          "design_30"
+        ]
+      },
+      {
+        "id": "permit_submission",
+        "gate": {
+          "date": "2027-05-25",
+          "confirmed": false
+        },
+        "depends_on": [
+          "permit_package"
+        ]
+      },
+      {
+        "id": "county_approval",
+        "gate": {
+          "date": "2027-06-22",
+          "confirmed": false
+        },
+        "depends_on": [
+          "permit_submission"
+        ]
+      },
+      {
+        "id": "final_design",
+        "hours": 162,
+        "resource": "vendor",
+        "earliest_start": "2027-07-19",
+        "depends_on": [
+          "detailed_design"
+        ]
+      },
+      {
+        "id": "release_ifc",
+        "hours": 40,
+        "resource": "checking",
+        "depends_on": [
+          "final_design"
+        ]
+      },
+      {
+        "id": "outage_release",
+        "role": "outage",
+        "gate": {
+          "date": "2027-11-17",
+          "confirmed": false
+        }
+      },
+      {
+        "id": "crew_availability",
+        "role": "crew",
+        "gate": {
+          "date": "2027-11-17",
+          "confirmed": false
+        }
+      },
+      {
+        "id": "construction",
+        "workdays": 18,
+        "window_end": "2027-12-15",
+        "depends_on": [
+          "release_ifc",
+          "county_approval",
+          "delivery:acsr",
+          "delivery:frp",
+          "outage_release",
+          "crew_availability"
+        ],
+        "earliest_start": "2027-11-18"
+      }
+    ],
+    "milestone_tasks": {
+      "scoping_complete": "scoping",
+      "design30": "design_30",
+      "design60": "detailed_design",
+      "permit_ready:county": "permit_package",
+      "permit_submit:county": "permit_submission",
+      "ifc": "release_ifc",
+      "in_service": "construction",
+      "kickoff": "scoping",
+      "engineering_start": "scoping",
+      "construction_start": "construction"
+    },
+    "policy": "meeting_2026_11_13",
+    "construction_start": "2027-11-18",
+    "project_info": {
+      "id": "DEMO-NVR-001",
+      "requestor": "Demonstration for Group 2",
+      "project_type": "Pole replacement and reconductor",
+      "voltage_kv": 115,
+      "line_miles": 3.1,
+      "terrain": "Rural-flat",
+      "hftd_tier": "Tier 2",
+      "conductor": "795 ACSR",
+      "engineer": "Unassigned — demonstration"
+    },
+    "benchmark_characteristics": {
+      "project_type": "Pole Replacement",
+      "voltage_kv": 115,
+      "line_miles": 3.1,
+      "terrain": "Rural-flat",
+      "fire_tier": "Tier 2"
+    },
+    "submitted_milestones": {
+      "kickoff": {
+        "date": "2027-03-02",
+        "label": "Recommended kickoff"
+      },
+      "engineering_start": {
+        "date": "2027-03-01",
+        "label": "Engineering and Design Start (0%)"
+      },
+      "design30": {
+        "date": "2027-04-27",
+        "label": "30% design complete"
+      },
+      "design60": {
+        "date": "2027-06-22",
+        "label": "60% design complete"
+      },
+      "ifc": {
+        "date": "2027-09-30",
+        "label": "External Target IFC"
+      },
+      "materials_ordered": {
+        "date": "2027-07-12",
+        "label": "All material orders placed"
+      },
+      "materials_delivered": {
+        "date": "2027-11-17",
+        "label": "Material need-by"
+      },
+      "construction_start": {
+        "date": "2027-11-18",
+        "label": "Construction / energization start"
+      },
+      "in_service": {
+        "date": "2027-12-15",
+        "label": "Target in-service"
+      }
+    },
+    "contract": {
+      "acquisition_start": "2027-05-03"
+    }
+  },
+  "original_submission": {
+    "name": "North Valley Rebuild — prototype scenario",
+    "as_of": "2026-11-19",
+    "target_ifc": "2027-09-30",
+    "target_in_service": "2027-12-15",
+    "material_need_by": "2027-11-17",
+    "interface": "distribution",
+    "outage_required": true,
+    "phase_count": 3,
+    "complexity_inputs": {
+      "routine_pole_replacement": false,
+      "tier3": false,
+      "mountainous": false,
+      "major_relocation_or_new_line": false
+    },
+    "assumptions": [
+      "Project quantities and target dates are from the North Valley examples. The 11/17 material need-by is the assumption in Forecast 1. The header-fixed example instead uses 12/15.",
+      "Standard permitting is a test classification from the header-fixed example. Exact county scope and jurisdiction require verification.",
+      "Activity effort allocation follows Forecast 1, with 90%/IFC split into design/drafting and independently checked release for this test. Resource pools and planned approvals, orders, and windows are illustrative demonstration inputs.",
+      "The example applies the 20-week PG&E v2 planning assumption to each listed material. The FRP order date deliberately demonstrates a late delivery.",
+      "The PM submission fields are a demonstration assembled from Forecast 1 pp. 2–3 and illustrative dates for 0% design and last order. No signed PM submission, AA document, business case or actual progress was supplied.",
+      "Outage clearance is assumed to finish Nov 17, allowing the crew to start Nov 18. The illustrative crew calendar also excludes Nov 26. Neither outage clearance, staffing, holidays nor supplier delivery is confirmed.",
+      "Procurement examples assume transit is included in the 20-week planning lead. Supply Chain has not validated that assumption. The dates differ from Forecast 1's 14-week ACSR case. Header Fixed p.4 lists Jun 28 as order-by and May 29 as buffered at a Dec 15 need; the published single-buffer formula gives Jul 28 and Jun 28 for that need. Do not deduct a second buffer to reproduce the printed result.",
+      "Department-level selections and demonstration task links below are illustrative. Source wording T-Line + Distribution does not identify all six departments.",
+      "What-if only: fiber engineering and vendor final design are entered together. Vendor availability, 6 hours per workday, acquisition start and 3 workdays of fiber review are illustrative. Engineering interface and affected pole counts require an engineer decision.",
+      "The crew coordinator's assumed Nov 17 readiness and the Nov 18–Dec 15 work window are entered separately. A longer window or a crew change needs a new commitment."
+    ],
+    "benchmark_refs": [
+      {
+        "id": 3,
+        "name": "Distribution underbuild pole job",
+        "hours_per_structure": 16,
+        "comparison": "115 kV, 45 structures, 3 miles, rural flat, Tier 2, standard permit, transmission and distribution. FRP scope differs."
+      }
+    ],
+    "engineering_hours": {
+      "structures": 42,
+      "scope": "Structure-based planning method; Header Fixed pp. 4–5 includes construction support and closeout.",
+      "material_adders": {
+        "frp": {
+          "structures": 42
+        }
+      },
+      "task_quantities": {
+        "existing_poles": 42,
+        "replacement_poles": 42,
+        "estimate_qc_poles": 42,
+        "sketches_to_draft": 42,
+        "sheets_to_check": 42
+      },
+      "task_scope": "Existing and replacement modeling, drafting, checking, and estimate QC",
+      "phase_allocation": {
+        "method": "interface",
+        "source": "Header Fixed p. 4 rounded planning allocation; pending engineering confirmation",
+        "hours": {
+          "scoping": 113,
+          "design30": 189,
+          "design60": 189,
+          "ifc": 151,
+          "construction_support": 76,
+          "closeout": 38
+        }
+      },
+      "outside_design_allowances": {
+        "construction_support": {
+          "low": 40,
+          "high": 80,
+          "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+        },
+        "closeout": {
+          "low": 16,
+          "high": 32,
+          "source": "North Valley Forecast 1 p. 4, task-based design estimate only"
+        }
+      }
+    },
+    "permits": [
+      {
+        "id": "county",
+        "category": "standard",
+        "approval_task": "county_approval",
+        "needed_for": "in_service"
+      }
+    ],
+    "materials": [
+      {
+        "id": "acsr",
+        "kind": "conductor",
+        "planned_order": "2027-06-01",
+        "release_task": "design_30",
+        "shipping_basis": "included"
+      },
+      {
+        "id": "frp",
+        "kind": "frp",
+        "planned_order": "2027-07-12",
+        "release_task": "design_30",
+        "shipping_basis": "included"
+      }
+    ],
+    "stakeholders": [
+      {
+        "name": "Transmission planning",
+        "involved": null
+      },
+      {
+        "name": "Distribution planning",
+        "involved": true,
+        "review_task": "design_30",
+        "owner": "Distribution planner",
+        "needed_for": "ifc"
+      },
+      {
+        "name": "Transmission operations",
+        "involved": true,
+        "review_task": "outage_release",
+        "owner": "Outage coordinator",
+        "needed_for": "in_service"
+      },
+      {
+        "name": "Distribution operations",
+        "involved": null
+      },
+      {
+        "name": "Fiber engineering",
+        "involved": true,
+        "duration_workdays": 3,
+        "owner": "Fiber engineer",
+        "needed_for": "ifc",
+        "affected_tasks": [
+          "release_ifc"
+        ],
+        "depends_on": [
+          "final_design"
+        ],
+        "effect": "Three workdays to review clearances after final design, before checking and release."
+      },
+      {
+        "name": "Substation engineering",
+        "involved": false
+      }
+    ],
+    "contracted_engineering": true,
+    "resources": {
+      "design": {
+        "hours_per_workday": 12,
+        "confirmed": false
+      },
+      "checking": {
+        "hours_per_workday": 4,
+        "confirmed": false
+      },
+      "vendor": {
+        "hours_per_workday": 6,
+        "available_from": "2027-08-25",
+        "contracted": true,
+        "confirmed": false
+      }
+    },
+    "holidays": [
+      "2027-05-31",
+      "2027-07-05",
+      "2027-09-06",
+      "2027-11-25",
+      "2027-11-26"
+    ],
+    "tasks": [
+      {
+        "id": "scoping",
+        "hours": 135,
+        "resource": "design",
+        "earliest_start": "2027-03-01"
+      },
+      {
+        "id": "preliminary_design",
+        "hours": 185,
+        "resource": "design",
+        "depends_on": [
+          "scoping"
+        ]
+      },
+      {
+        "id": "design_30",
+        "workdays": 4,
+        "depends_on": [
+          "preliminary_design"
+        ]
+      },
+      {
+        "id": "detailed_design",
+        "hours": 245,
+        "resource": "design",
+        "earliest_start": "2027-04-26",
+        "depends_on": [
+          "design_30"
+        ]
+      },
+      {
+        "id": "permit_package",
+        "workdays": 9,
+        "earliest_start": "2027-05-10",
+        "depends_on": [
+          "design_30"
+        ]
+      },
+      {
+        "id": "permit_submission",
+        "gate": {
+          "date": "2027-05-25",
+          "confirmed": false
+        },
+        "depends_on": [
+          "permit_package"
+        ]
+      },
+      {
+        "id": "county_approval",
+        "gate": {
+          "date": "2027-06-22",
+          "confirmed": false
+        },
+        "depends_on": [
+          "permit_submission"
+        ]
+      },
+      {
+        "id": "final_design",
+        "hours": 162,
+        "resource": "vendor",
+        "earliest_start": "2027-07-19",
+        "depends_on": [
+          "detailed_design"
+        ]
+      },
+      {
+        "id": "release_ifc",
+        "hours": 40,
+        "resource": "checking",
+        "depends_on": [
+          "final_design"
+        ]
+      },
+      {
+        "id": "outage_release",
+        "role": "outage",
+        "gate": {
+          "date": "2027-11-17",
+          "confirmed": false
+        }
+      },
+      {
+        "id": "crew_availability",
+        "role": "crew",
+        "gate": {
+          "date": "2027-11-17",
+          "confirmed": false
+        }
+      },
+      {
+        "id": "construction",
+        "workdays": 18,
+        "window_end": "2027-12-15",
+        "depends_on": [
+          "release_ifc",
+          "county_approval",
+          "delivery:acsr",
+          "delivery:frp",
+          "outage_release",
+          "crew_availability"
+        ],
+        "earliest_start": "2027-11-18"
+      }
+    ],
+    "milestone_tasks": {
+      "scoping_complete": "scoping",
+      "design30": "design_30",
+      "design60": "detailed_design",
+      "permit_ready:county": "permit_package",
+      "permit_submit:county": "permit_submission",
+      "ifc": "release_ifc",
+      "in_service": "construction",
+      "kickoff": "scoping",
+      "engineering_start": "scoping",
+      "construction_start": "construction"
+    },
+    "policy": "meeting_2026_11_13",
+    "construction_start": "2027-11-18",
+    "project_info": {
+      "id": "DEMO-NVR-001",
+      "requestor": "Demonstration for Group 2",
+      "project_type": "Pole replacement and reconductor",
+      "voltage_kv": 115,
+      "line_miles": 3.1,
+      "terrain": "Rural-flat",
+      "hftd_tier": "Tier 2",
+      "conductor": "795 ACSR",
+      "engineer": "Unassigned — demonstration"
+    },
+    "benchmark_characteristics": {
+      "project_type": "Pole Replacement",
+      "voltage_kv": 115,
+      "line_miles": 3.1,
+      "terrain": "Rural-flat",
+      "fire_tier": "Tier 2"
+    },
+    "submitted_milestones": {
+      "kickoff": {
+        "date": "2027-03-02",
+        "label": "Recommended kickoff"
+      },
+      "engineering_start": {
+        "date": "2027-03-01",
+        "label": "Engineering and Design Start (0%)"
+      },
+      "design30": {
+        "date": "2027-04-27",
+        "label": "30% design complete"
+      },
+      "design60": {
+        "date": "2027-06-22",
+        "label": "60% design complete"
+      },
+      "ifc": {
+        "date": "2027-09-30",
+        "label": "External Target IFC"
+      },
+      "materials_ordered": {
+        "date": "2027-07-12",
+        "label": "All material orders placed"
+      },
+      "materials_delivered": {
+        "date": "2027-11-17",
+        "label": "Material need-by"
+      },
+      "construction_start": {
+        "date": "2027-11-18",
+        "label": "Construction / energization start"
+      },
+      "in_service": {
+        "date": "2027-12-15",
+        "label": "Target in-service"
+      }
+    },
+    "contract": {
+      "acquisition_start": "2027-05-03"
+    }
+  },
+  "project_info": {
+    "id": "DEMO-NVR-001",
+    "requestor": "Demonstration for Group 2",
+    "project_type": "Pole replacement and reconductor",
+    "voltage_kv": 115,
+    "line_miles": 3.1,
+    "terrain": "Rural-flat",
+    "hftd_tier": "Tier 2",
+    "conductor": "795 ACSR",
+    "engineer": "Unassigned — demonstration"
+  },
+  "revision_history": [],
+  "risk_configuration": "Draft categories from the November 13 discussion. PG&E risk taxonomy and likelihood scale pending.",
+  "run_id": "NVF-b1f11968563fb8",
+  "review": {
+    "status": "awaiting engineer review",
+    "reviewer": null,
+    "reason": null,
+    "reviewed_on": null,
+    "acknowledged_risks": [],
+    "acknowledgment_required": [
+      "calc:external_ifc_miss:ifc",
+      "calc:milestone_miss:design30",
+      "calc:milestone_miss:scoping_complete",
+      "calc:delivery_miss:frp",
+      "calc:submitted_milestone_miss:materials_delivered",
+      "calc:submitted_start_unattainable:construction_start",
+      "calc:milestone_miss:permit_ready:county",
+      "calc:capacity_or_window:construction",
+      "calc:milestone_miss:permit_submit:county"
+    ]
+  }
+}

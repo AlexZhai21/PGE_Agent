@@ -1,0 +1,18 @@
+{
+  "reviewer": "Demonstration project engineer",
+  "reviewed_on": "2026-11-19",
+  "decision": "reviewed",
+  "reason": "Record a field-access concern raised in the illustrative follow-up review.",
+  "add_risks": [
+    {
+      "id": "access-01",
+      "category": "land_acquisition",
+      "evidence": "Demonstration site review: pole access agreement is unverified.",
+      "message": "Access agreement may delay the construction crew.",
+      "affected_milestone": "construction_start",
+      "impact": "Access owner must validate crew entry; days pending.",
+      "action": "Confirm the entry agreement with the land representative.",
+      "owner": "Land representative"
+    }
+  ]
+}

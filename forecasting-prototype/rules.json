@@ -1,0 +1,39 @@
+{
+  "version": "PG&E T-Line v2.0, 2026-07-06; prototype transcription",
+  "sources": {
+    "schedule": "TLine_Forecast_Agent_Knowledge_Base_v2.pdf pp. 1-2 and TLine_Historical_Project_Database_and_Schedule_Benchmarks_v2.pdf pp. 1-2",
+    "hours": "TLine_Forecast_Agent_Knowledge_Base_v2.pdf pp. 2-3",
+    "tasks": "Project Forecast Agent.pdf p. 1",
+    "meeting": "Alex and Rambo Meeting Notes 20261113-182306UTC.docx, section 2 Schedule generation and feasibility, Decisions and Working Agreements, and Open Questions (AI-generated working notes)"
+  },
+  "policies": {
+    "v2": {
+      "label": "Published PG&E T-Line v2.0 (2026-07-06)",
+      "status": "published planning rules",
+      "ifc_buffer_days": 30,
+      "procurement_buffer_days": 30,
+      "delivery_before_construction_days": null,
+      "assumptions": ["Only the internal IFC deadline is buffered from the external target. An earlier internal completion may use the 30-day reserve before external IFC."]
+    },
+    "meeting_2026_11_13": {
+      "label": "November 13, 2026 working direction",
+      "status": "provisional; pending PG&E engineering confirmation",
+      "contractor_allowance_months": 3.5,
+      "contractor_allowance_days": 106,
+      "ifc_buffer_days": 45,
+      "procurement_buffer_days": 14,
+      "delivery_before_construction_days": 210,
+      "assumptions": ["Buffer units are calendar days. The 45-day pairing applies to IFC only until PG&E identifies the other paired milestones.", "Use v2 design and permit offsets from the internal IFC target. Include the two-week procurement allowance once before the order deadline.", "Use the earlier of the policy delivery target and the entered site need-by for ordering. A later receipt that still meets the site need misses a planning target."]
+    }
+  },
+  "permit_ready_offsets": {"standard": [12, 2], "agency_heavy": [24, 4], "sensitive_row": [32, 4]},
+  "design_offsets": {"standard": [16, 8], "high": [20, 10], "very_high": [24, 12]},
+  "scoping_before_design30_weeks": 4,
+  "default_need_after_external_ifc_weeks": 12,
+  "tsp_pre_po_weeks": 20,
+  "lead_weeks": {"conductor": 20, "advanced_conductor": 20, "frp": 20, "ldsp_meyer": 30, "ldsp_valmont": 22, "seeco_switch": 12, "tsp": 36},
+  "interface_hours": {"transmission": 10, "blended_pole_team": 13.5, "distribution": 16, "distribution_fiber": 20},
+  "adder_hours": {"frp": [2, 2], "specialty_steel": [1, 3], "advanced_conductor": [2, 4]},
+  "adder_percent": {"agency_heavy": [0.10, 0.20], "tier3_or_mountainous": [0.05, 0.15]},
+  "task_rates": {"existing_poles": 4, "replacement_poles": 11, "estimate_qc_poles": 0.25, "sketches_to_draft": 2, "sheets_to_check": 1}
+}
