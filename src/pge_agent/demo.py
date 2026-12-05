@@ -77,3 +77,25 @@ def scenario(name="complete") -> Scenario:
             value=value,unit="date" if isinstance(value,str) else "see output field",evidence_ids=["demo-basis"]))
         forecast.numeric_refs[path]=calc_id
     return Scenario(project,history,forecast)
+
+# Only this checked-in, visibly synthetic AA may use the integrated demo retriever.
+NORTH_VALLEY_DEMO_SHA = "f86eb1e97b1f8f2398486de215637c1f173f0b106342cc85e11dad862828ed03"
+
+
+class PilotDemoRetriever:
+    def retrieve(self, project):
+        evidence = EvidenceItem(evidence_id="demo-comparison", field="historical_reference",
+            original_text="Invented pole-replacement examples for the North Valley integration test.",
+            origin="synthetic", status="confirmed")
+        rows = []
+        for count, design, qc in [(40, 360, 80), (45, 410, 90), (30, 280, 70)]:
+            locations = project.affected_locations
+            similarity = min(count, locations) / max(count, locations) if locations is not None else None
+            rows.append(Comparable(project_id=f"Synthetic {count}-location project", design_hours=design,
+                similarity=similarity, qc_hours_low=qc, qc_hours_high=qc+10,
+                productivity_hours_per_location=design/count, basis="synthetic",
+                rationale="Illustrative comparison by affected-location count; productivity covers design only.",
+                evidence_ids=[evidence.evidence_id]))
+        rows.sort(key=lambda row: row.similarity or 0, reverse=True)
+        return HistoricalContext(input_fingerprint=fingerprint(project), provider_version="pilot-demo-history",
+            status="demo", comparables=rows, evidence=[evidence], limitations=["The three comparisons are synthetic."])

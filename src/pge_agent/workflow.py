@@ -1,5 +1,7 @@
-from .adapters import TemplateWriter, UnavailableForecaster, UnavailableRetriever
-from .models import AssessmentRun, InputIssue
+from .adapters import TemplateWriter, installed_retriever, UnavailableForecaster, UnavailableRetriever
+from .demo import NORTH_VALLEY_DEMO_SHA, PilotDemoRetriever
+from .pilot import PilotForecaster
+from .models import AssessmentRun, HistoricalContext, InputIssue, fingerprint
 from .validation import input_issues, validate_results
 
 
@@ -7,12 +9,20 @@ def generate(project, evidence=None, documents=None, retriever=None, forecaster=
              writer=None, parent_run_id=None, allow_demo=False):
     evidence = list(evidence or [])
     documents = list(documents or [])
-    retriever = retriever or UnavailableRetriever()
-    forecaster = forecaster or UnavailableForecaster()
+    demo_document = bool(documents) and all(d.sha256 == NORTH_VALLEY_DEMO_SHA and
+        d.document_id == NORTH_VALLEY_DEMO_SHA for d in documents) and all(
+        e.document_id == NORTH_VALLEY_DEMO_SHA for e in evidence if e.origin == "document")
+    if demo_document:
+        retriever = retriever or PilotDemoRetriever()
+    forecaster = forecaster or PilotForecaster()
     writer = writer or TemplateWriter()
     failures = []
     try:
-        history = retriever.retrieve(project)
+        retriever = retriever or installed_retriever()
+        history = HistoricalContext.model_validate(retriever.retrieve(project))
+        if history.input_fingerprint != fingerprint(project):
+            failures.append("Group 1 response belongs to different inputs; rerun historical retrieval.")
+            history = UnavailableRetriever().retrieve(project)
     except Exception as exc:
         history = UnavailableRetriever().retrieve(project)
         failures.append(f"Group 1 response could not be validated ({type(exc).__name__}).")
@@ -22,14 +32,19 @@ def generate(project, evidence=None, documents=None, retriever=None, forecaster=
         forecast = UnavailableForecaster().forecast(project, history)
         failures.append(f"Group 2 response could not be validated ({type(exc).__name__}).")
     demo = history.status == "demo" or forecast.status == "demo"
-    if demo and (not allow_demo or documents or any(e.origin == "document" for e in evidence)):
+    if demo and not demo_document and (not allow_demo or documents or any(e.origin == "document" for e in evidence)):
         raise ValueError("Synthetic results are allowed only in an explicit demo without real AA documents.")
     evidence += history.evidence + forecast.evidence
     assessment = writer.draft(project, history, forecast)
     issues = input_issues(project, evidence)
-    issues.append(InputIssue(field="schedule_buffer", kind="warning", owner="Group 2 / PG&E",
-        question="Reconcile the mockup's 30-day buffer with the newer 45-day meeting-note guidance.",
-        affected_output="Schedule buffer and forecast dates"))
+    if isinstance(forecaster, PilotForecaster):
+        if project.construction_start and project.confirmed_start != project.construction_start:
+            issues.append(InputIssue(field="confirmed_start", kind="missing", owner="Project engineer",
+                question="Confirm the current construction start with the project manager.",
+                affected_output="Construction-based milestone and material dates"))
+    else:
+        issues.append(InputIssue(field="schedule_buffer", kind="warning", owner="Group 2 / PG&E",
+            question="Check the schedule buffer against the selected forecast policy.", affected_output="Milestone dates"))
     errors = failures + validate_results(project, history, forecast, assessment, evidence)
     docs = {d.document_id: d for d in documents}
     for e in evidence:

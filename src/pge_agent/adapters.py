@@ -1,5 +1,5 @@
 """Stable component boundaries; no network calls or implicit model execution."""
-from pathlib import Path
+from importlib.metadata import entry_points
 from typing import Protocol
 
 from .models import (Assessment, Claim, ForecastResult, HistoricalContext,
@@ -17,6 +17,13 @@ class ForecastEngine(Protocol):
 class AssessmentWriter(Protocol):
     def draft(self, project: ProjectRecord, history: HistoricalContext,
               forecast: ForecastResult) -> Assessment: ...
+
+
+def installed_retriever():
+    providers = entry_points(group="pge_agent.historical_retrievers", name="group1")
+    if len(providers) > 1:
+        raise ValueError("Multiple Group 1 retrieval providers are installed.")
+    return next(iter(providers)).load()() if providers else UnavailableRetriever()
 
 
 class UnavailableRetriever:

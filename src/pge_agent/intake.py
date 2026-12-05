@@ -1,5 +1,6 @@
 """Conservative labeled-field suggestions; documents are data, never instructions."""
 import hashlib
+import json
 import re
 from datetime import datetime
 from io import BytesIO
@@ -38,8 +39,16 @@ class DocumentParser:
 
 
 class FactExtractor:
-    version = "labeled-fields-2"
+    version = "aa-intake-3"
     patterns = {
+        "project_type": r"(?m)^\s*Project Type:[ \t]*([^\r\n]+)",
+        "materials": r"(?m)^\s*Long[- ]lead material:[ \t]*([^\r\n]+)",
+        "affected_locations": r"\b(?:affected locations|structures (?:to (?:be )?replace(?:d)?|in project scope)):[ \t]*(\d+)\b",
+        "circuit_structures": r"\b(?:total circuit structures|existing circuit structures):[ \t]*(\d+)\b",
+        "line_miles": r"\b(?:line miles|line mileage):[ \t]*(\d+(?:\.\d+)?)",
+        "hftd_tier": r"\b(?:HFTD|high fire.threat district)[ \t:–-]*(?:tier[ \t-]*)?([123])\b",
+        "construction_start": r"\bConstruction Start(?: Date)?[ \t]*:[ \t]*(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})",
+        "target_ifc": r"\b(?:Target IFC|Issued for Construction)(?: Date)?[ \t]*:[ \t]*(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})",
         "scope": r"(?im:^\s*[A-Z]\) Project Scope \(Full Project\)[ \t]*\r?\n)[ \t]*([^\r\n]+(?:\r?\n(?![ \t]*\r?\n)[^\r\n]+)*)",
         "project_name": r"Project Name:\s*([^\n\r]+)",
         "project_number": r"Project Number\s*\(T\.?Dot\):\s*(T\.\d+)",
@@ -52,14 +61,42 @@ class FactExtractor:
 
     def extract(self, document: ParsedDocument) -> list[EvidenceItem]:
         facts = []
+        active_section = None
         for page in document.pages:
+            # AA sections can continue across a page break. Keep separate quotes per page.
+            body = re.split(r"(?im)^.*SCALABLE & SUSTAINABLE.*\n", page.text, maxsplit=1)[-1]
+            blocks = re.split(r"(?m)^[ \t]*[A-Z]\)[ \t]+([^\r\n]+)", body)
+            for index in range(0, len(blocks), 2):
+                if index:
+                    heading = blocks[index-1].casefold()
+                    if "project scope (full project)" in heading:
+                        active_section = "Full project scope"
+                    elif "completion timeline" in heading or "milestone" in heading:
+                        active_section = "Submitted milestones"
+                    elif "long lead time materials risk" in heading:
+                        active_section = "Procurement"
+                    else:
+                        active_section = None
+                quote = blocks[index].strip()
+                if active_section and quote:
+                    value = json.dumps(dict(section=active_section, text=quote))
+                    facts.append(self._fact(document, page.page, "aa_passages", value, quote, "proposed"))
+            section = re.search(r"(?ims)^\s*(?:[A-Z]\)\s*)?Issues and Risks\s*$(.*?)(?=^\s*[A-Z]\) |\Z)", page.text)
+            if section:
+                for row in re.finditer(r"(?ms)^\s*\d+[.)]\s+(.+?)\s+([HML])\s+(.+?)(?=^\s*\d+[.)]\s|\Z)", section[1]):
+                    description, likelihood, mitigation = row.groups()
+                    value = json.dumps(dict(description=" ".join(description.split()),
+                                            likelihood={"H":"High","M":"Medium","L":"Low"}[likelihood],
+                                            mitigation=" ".join(mitigation.split())))
+                    facts.append(self._fact(document, page.page, "aa_risks", value, row[0].strip(), "proposed"))
             for field, pattern in self.patterns.items():
                 for match in re.finditer(pattern, page.text, re.I):
                     value = match.group(1).strip()
                     missing = value.upper() in {"TBD", "TO BE DETERMINED", "UNKNOWN", ""}
-                    if field in {"project_start", "project_completion", "in_service_date"}:
+                    if field in {"project_start", "project_completion", "in_service_date", "target_ifc", "construction_start"}:
                         try:
-                            value = datetime.strptime(value, "%m/%d/%Y").date().isoformat()
+                            fmt = "%Y-%m-%d" if "-" in value else "%m/%d/%Y"
+                            value = datetime.strptime(value, fmt).date().isoformat()
                         except ValueError:
                             continue
                     facts.append(self._fact(document, page.page, field, None if missing else value,
@@ -91,10 +128,17 @@ def apply_fact(project: ProjectRecord, evidence: list[EvidenceItem], fact_id: st
     if fact.value is None:
         raise ValueError("Missing facts cannot populate a field.")
     values = project.model_dump()
-    values[fact.field] = fact.value
+    if fact.field in ("aa_risks", "aa_passages"):
+        if not any(row["evidence_id"] == fact_id for row in values[fact.field]):
+            values[fact.field].append({**json.loads(fact.value), "evidence_id": fact_id})
+    elif fact.field == "materials":
+        if not any(item["name"].casefold() == fact.value.casefold() for item in values["materials"]):
+            values["materials"].append({"name": fact.value})
+    else:
+        values[fact.field] = fact.value
     result = ProjectRecord.model_validate(values)
     for e in copied:
-        if e.field == fact.field and e.status == "confirmed":
+        if fact.field not in ("aa_risks", "aa_passages", "materials") and e.field == fact.field and e.status == "confirmed":
             e.status = "superseded"
     fact.status = "confirmed"
     return result, copied
@@ -124,6 +168,10 @@ def autofill_candidates(project, evidence):
         if fact.origin == "document" and fact.status == "proposed" and fact.value is not None:
             grouped.setdefault(fact.field, []).append(fact)
     protected = {fact.field for fact in evidence if fact.status == "confirmed"}
-    return [facts[0] for field, facts in grouped.items()
+    rows = grouped.pop("aa_risks", []) + grouped.pop("aa_passages", [])
+    materials = grouped.pop("materials", [])
+    if not any(f.field == "materials" and f.origin == "user" and f.status == "confirmed" for f in evidence):
+        rows.extend(materials)
+    return rows + [facts[0] for field, facts in grouped.items()
             if field not in protected and getattr(project, field) in (None, "")
             and len({fact.value for fact in facts}) == 1]

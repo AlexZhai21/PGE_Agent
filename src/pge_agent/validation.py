@@ -51,6 +51,8 @@ def input_issues(project, evidence):
             issues.append(InputIssue(field="materials", kind="missing", question=f"Confirm lead time for {material.name}.",
                 owner="Supply Chain", affected_output="Material order-by date"))
     for field in {e.field for e in evidence if e.status == "proposed"}:
+        if field in ("aa_risks", "aa_passages", "materials"):
+            continue
         candidates = {str(e.value) for e in evidence if e.field == field and e.status == "proposed" and e.value is not None}
         current = getattr(project, field, None)
         if len(candidates) > 1 or (current not in (None, "") and candidates and str(current) not in candidates):
@@ -91,6 +93,9 @@ def validate_results(project, history, forecast, assessment, evidence):
         (c.text, c.evidence_ids) for c in assessment.summary]:
         if set(refs) - evidence_ids:
             errors.append(f"Unresolved evidence reference: {owner}.")
+    for passage in [*project.aa_passages, *project.aa_risks]:
+        if passage.evidence_id not in evidence_ids:
+            errors.append(f"AA entry has no source evidence: {passage.evidence_id}.")
     for comparable in history.comparables:
         if not comparable.evidence_ids:
             errors.append(f"Comparable {comparable.project_id} has no source evidence.")

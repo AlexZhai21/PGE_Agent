@@ -5,7 +5,7 @@ from pathlib import Path
 from . import models
 from .adapters import FixtureForecaster, FixtureRetriever, JsonForecaster, JsonRetriever
 from .demo import scenario
-from .intake import DocumentParser, FactExtractor
+from .intake import DocumentParser, FactExtractor, apply_fact, autofill_candidates
 from .models import ProjectRecord
 from .reporting import render_report
 from .storage import RunStore
@@ -21,6 +21,7 @@ def main():
     run = sub.add_parser("run")
     run.add_argument("--project", required=True)
     run.add_argument("--aa")
+    run.add_argument("--autofill", action="store_true", help="Fill empty fields from unambiguous AA suggestions.")
     run.add_argument("--history")
     run.add_argument("--forecast")
     run.add_argument("--output", default=".local/exports")
@@ -47,6 +48,9 @@ def main():
             store.save_document(data)
             documents.append(document)
             evidence = FactExtractor().extract(document)
+            if args.autofill:
+                for fact in autofill_candidates(project, evidence):
+                    project, evidence = apply_fact(project, evidence, fact.evidence_id)
         result = generate(project, documents=documents, evidence=evidence,
             retriever=JsonRetriever(Path(args.history).read_text()) if args.history else None,
             forecaster=JsonForecaster(Path(args.forecast).read_text()) if args.forecast else None)

@@ -2,7 +2,7 @@
 
 Local project intake, evidence review, integration with Groups 1 and 2, and report generation for the Berkeley DSS project. The report follows the **Project_Report_Template_MOCKUP.pdf** in the shared **PGE-DOCUMENTATION / Project Level Data** folder.
 
-**This is a framework, not a working PG&E forecasting model.** It makes no model-provider calls. Only explicitly selected synthetic examples have built-in forecast results. Real project reports show unavailable outputs until supported Group 1/2 adapters are connected.
+The local pilot extracts cited facts from an Advance Authorization (AA), applies Group 2’s December 4 planning rules to reviewed transmission-line inputs, and saves a report that engineers can revise. The calculations and report writer run locally. A production Group 1 historical data provider is still needed for live comparisons.
 
 ## Run locally
 
@@ -17,11 +17,11 @@ streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 
 For the exact dependency versions used during validation, install `requirements-tested.txt` before the editable package. This snapshot is tested on macOS/Python 3.13, not a guarantee of compatibility with every platform.
 
-1. Choose **Load demonstration** to try complete, missing-input, or conflicting-input scenarios. Alternatively start a new project and upload an AA PDF.
-2. Review extracted field suggestions and accept supported values. Complete the form; unknown fields remain unknown.
-3. Generate the report. Optionally upload Group 1/2 JSON responses using the integration contracts.
-4. Download HTML and assessment JSON. Open HTML in a browser and print to PDF using Letter paper, background graphics enabled, and browser headers/footers disabled.
-5. Edit inputs and generate again. The new run retains its parent; compare them in Revisions. Open saved runs from the sidebar after refreshing.
+1. Upload [the synthetic North Valley AA](examples/north-valley-synthetic-aa.pdf) in **Intake** and select **Read uploaded PDF**. In **Review inputs**, use **Autofill** and inspect the source suggestions. This PDF includes three illustrative historical comparisons.
+2. Generate a first report. The 42 affected locations yield 504 provisional engineering hours. The separate circuit count of 110 is contextual. Construction-based dates appear once an engineer confirms the current construction start.
+3. In **Review inputs**, enter `2027-11-18` as the confirmed construction date and choose **Standard** complexity. To test procurement, enter `[{"name":"FRP poles","lead_weeks":10,"planned_order":"2027-01-01"}]` in the materials field. Save inputs and generate again.
+4. Change the lead time to 30 weeks and regenerate. The new revision flags a delivery past the April 22 site target. The design dates stay fixed. **Revisions** shows the changes alongside the previous run.
+5. Open the formatted report or editable PDF. Download the report and assessment JSON from **Generate report**. Use **Open saved run** in the sidebar to resume later.
 
 Review status records a local engineer review; it is not authentication, formal approval, or publication. Validation errors and unresolved input conflicts block marking a run reviewed. A reviewed demonstration remains a demonstration.
 
@@ -32,7 +32,7 @@ pge-agent demo --scenario complete
 pge-agent demo --scenario missing
 pge-agent demo --scenario conflict
 pge-agent run --project examples/manual-project.json
-pge-agent run --project examples/manual-project.json --aa /path/to/authorization.pdf
+pge-agent run --project examples/manual-project.json --aa /path/to/authorization.pdf --autofill
 pge-agent schemas
 pytest -q
 ```
@@ -47,7 +47,7 @@ Results and the SQLite database are stored under `.local/` (override with `PGE_A
 
 See [integration contracts](docs/integration.md), [architecture](docs/architecture.md), and the JSON Schemas in `docs/schemas/`. The UI exports the reviewed project record and displays its fingerprint. An adapter response must match that fingerprint, preventing stale results from being treated as current.
 
-A static fixture matches its original project record exactly. Editing it returns unavailable component results, intentionally demonstrating invalidation rather than pretending to recalculate. A real forecasting adapter supplies actual recalculations.
+The older sidebar demonstrations use fixed response pairs. The North Valley PDF walkthrough above uses the live calculation path and recalculates when a reviewer changes an input. For all other PDFs, historical comparisons come from an installed Group 1 provider or a matching JSON upload.
 
 ## Report reference
 
@@ -60,8 +60,8 @@ The report reproduces the mockup's section order, portrait format, blue headings
 
 - PDF intake uses text extraction and conservative labeled-field patterns. Narrative understanding, general table extraction, OCR, signed-approval recognition, and live LLM extraction are not implemented. Review all suggested facts.
 - The Morro Bay document is a substation automation example. It is suitable for testing extraction, not validating pole-project forecasts. In-service dates are never substituted for IFC dates.
-- The mockup says a 30-day schedule buffer; newer meeting notes say 45 days. The framework flags this conflict and reports the component's rule version. It does not choose an authoritative engineering rule.
-- Milestone-hour allocation, stakeholder impacts, material rules, and confidence calibration require Group 2/PG&E guidance.
+- The December 4 pilot uses standard 30% and 60% design deadlines of 16 and 8 weeks before confirmed construction (20 and 10 for high complexity). Internal design targets precede those deadlines by six weeks. A separate IFC buffer, very-high-complexity dates, and phase-hour allocations need engineering confirmation. The original Group 2 standalone tool retains its earlier policies.
+- The provisional estimate uses 12 hours per affected location. Engineer-confirmed transmission-only, transmission/distribution, and transmission/distribution/fiber work uses 10, 16, and 20 respectively. Supply-chain lead times and order dates drive the 30-week on-site check. A missed delivery flags construction readiness for review. Stakeholder impacts and confidence calibration still need engineering guidance.
 - Validations establish type, reference, input-identity, arithmetic consistency, and exact excerpt location. They do not prove that an engineering recommendation is correct or that a cited passage semantically supports every claim. Human review remains necessary.
 - Single-user local app; no authentication, cloud deployment, portfolio view, automatic publishing, or external communication.
 

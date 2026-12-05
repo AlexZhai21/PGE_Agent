@@ -21,7 +21,8 @@ flowchart LR
 - `models`: versioned boundary records with JSON Schema export.
 - `intake`: PDF parsing, labeled-field suggestions, evidence acceptance, correction provenance.
 - `adapters`: Group 1/2 protocols, JSON adapters, unavailable adapters, template assessment writer.
-- `demo`: static synthetic fixtures with input fingerprints. Fixture values are not estimating formulas.
+- `group2_forecasting.pilot` and `pge_agent.pilot` apply the December planning rules and map results into the report contract.
+- `demo` supplies static sidebar scenarios and illustrative history for the bundled North Valley PDF.
 - `workflow` and `validation`: component coordination, issues, reference and numerical checks, revision comparisons.
 - `storage`: SQLite runs and local document bytes. Original run results persist; only explicit review metadata changes in place.
 - `reporting` and `templates`: a shared report renderer used by the UI and CLI.
@@ -35,7 +36,7 @@ Source documents are untrusted data; their text cannot call tools or change work
 
 ## Runtime behavior
 
-Generate makes a new immutable result snapshot, with a parent run ID when revising. Component outputs must identify the exact project input fingerprint. UI refreshes recover saved runs from SQLite; widget state alone is not persistence. Group response validation failures produce visible errors and unavailable outputs. Matching fixtures only run in explicit demo mode; real AA documents cannot be mixed with demo outputs.
+Generate makes a new immutable result snapshot, with a parent run ID when revising. Component outputs must identify the exact project input fingerprint. UI refreshes recover saved runs from SQLite; widget state alone is not persistence. Group response validation failures produce visible errors and unavailable outputs. The bundled North Valley PDF is identified by content hash. It uses synthetic comparisons and recalculated pilot forecasts. Other documents require a real history provider or uploaded Group 1 response. The sidebar examples have separate static results.
 
 Missing project inputs produce questions with an owner and affected forecast output. Supported outputs can still appear in a partial draft. Conflicting inputs and validation errors block marking the run reviewed. Review does not authorize publication.
 

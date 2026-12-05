@@ -15,13 +15,15 @@ Responses must set `input_fingerprint` to that identity. It covers the normalize
 
 ## HistoricalContext (Group 1)
 
-Return `provider_version`, `status`, `comparables`, `evidence`, and `limitations`. Each comparable includes project ID, hours where known, similarity where available, a selection explanation, evidence IDs, and a basis of `actual`, `benchmark`, or `synthetic`. Evidence IDs must resolve. Missing historical outcomes are not inferred.
+Return `provider_version`, `status`, `comparables`, `evidence`, and `limitations`. Each comparable includes project ID, hours where known, similarity where available, a selection explanation, evidence IDs, and a basis of `actual`, `benchmark`, or `synthetic`. Evidence IDs must resolve. Design hours, QC-hour ranges, and productivity in hours per location have separate optional fields. Preserve the distinction when supplying comparison records.
+
+The default workflow discovers a zero-argument provider factory registered under the Python entry-point group `pge_agent.historical_retrievers` with the name `group1`. It calls `factory().retrieve(project)`. With no installed provider, real projects show history as unavailable. Uploading a Group 1 JSON response overrides discovery for that run.
 
 ## ForecastResult (Group 2)
 
 Return `provider_version`, `status`, `rule_version`, hours, milestones, phase breakdown, materials, risks, resources, permits, assumptions, calculations, and supporting evidence as available. `available` can contain partial results. `unavailable` must not contain numerical/date forecasts.
 
-Keep requested milestone dates, internal targets, and external forecasts separate. Preserve the input dates when flagging infeasibility. Explicitly name the rule version and unresolved assumptions. The framework does not embed a 30-day or 45-day production scheduling rule.
+Keep requested milestone dates, internal targets, and external forecasts separate. Preserve the input dates when flagging infeasibility. Explicitly name the rule version and unresolved assumptions. The integrated pilot uses the December 4 working rules for design targets and material readiness. Its design buffer is six weeks. The standalone forecasting tool retains its versioned July and November policies.
 
 Every quantitative/date result has a `numeric_refs` entry mapping its dotted output path to a calculation ID. Example paths: `hours.total`, `hours.phases.Scoping`, `milestones.0.internal_target`, `materials.0.lead_weeks`, and `schedule_buffer_days`. Each calculation includes a description, value, units, and evidence IDs where supplied. Dates use ISO strings. These checks verify consistency, not independent engineering correctness.
 

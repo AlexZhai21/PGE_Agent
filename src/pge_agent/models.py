@@ -16,12 +16,34 @@ class Record(BaseModel):
 
 class MaterialInput(Record):
     name: str
+    planned_order: date | None = None
     quantity: float | None = Field(default=None, ge=0)
     lead_weeks: float | None = Field(default=None, ge=0)
     need_by: date | None = None
 
 
+class AAPassage(Record):
+    section: Literal["Full project scope", "Submitted milestones", "Procurement"]
+    text: str
+    evidence_id: str
+
+
+class AARisk(Record):
+    description: str
+    likelihood: str
+    mitigation: str
+    evidence_id: str
+
+
 class ProjectRecord(Record):
+    aa_passages: list[AAPassage] = Field(default_factory=list)
+    available_engineering_hours: float | None = Field(default=None, ge=0)
+    affected_locations: int | None = Field(default=None, ge=0)
+    circuit_structures: int | None = Field(default=None, ge=0)
+    confirmed_start: date | None = None
+    interface: Literal["transmission", "distribution", "distribution_fiber"] | None = None
+    complexity: Literal["standard", "high", "very_high"] | None = None
+    aa_risks: list[AARisk] = Field(default_factory=list)
     project_name: str = ""
     project_number: str = ""
     requestor: str = ""
@@ -49,7 +71,15 @@ class ProjectRecord(Record):
 
 
 def fingerprint(project: ProjectRecord) -> str:
-    raw = json.dumps(project.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    # Preserve existing adapter fingerprints when all newly introduced inputs are absent.
+    data = project.model_dump(mode="json")
+    for key in ("affected_locations", "circuit_structures", "confirmed_start", "interface", "complexity", "aa_risks", "aa_passages", "available_engineering_hours"):
+        if data[key] is None or data[key] == []:
+            del data[key]
+    for material in data["materials"]:
+        if material["planned_order"] is None:
+            del material["planned_order"]
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -90,6 +120,10 @@ class InputIssue(Record):
 class Comparable(Record):
     project_id: str
     hours: float | None = Field(default=None, ge=0)
+    design_hours: float | None = Field(default=None, ge=0)
+    qc_hours_low: float | None = Field(default=None, ge=0)
+    qc_hours_high: float | None = Field(default=None, ge=0)
+    productivity_hours_per_location: float | None = Field(default=None, ge=0)
     similarity: float | None = Field(default=None, ge=0, le=1)
     rationale: str
     evidence_ids: list[str] = Field(default_factory=list)

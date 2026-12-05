@@ -1,5 +1,75 @@
 {
   "$defs": {
+    "AAPassage": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "section": {
+          "enum": [
+            "Full project scope",
+            "Submitted milestones",
+            "Procurement"
+          ],
+          "title": "Section",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "section",
+        "text",
+        "evidence_id"
+      ],
+      "title": "AAPassage",
+      "type": "object"
+    },
+    "AARisk": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "likelihood": {
+          "title": "Likelihood",
+          "type": "string"
+        },
+        "mitigation": {
+          "title": "Mitigation",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "likelihood",
+        "mitigation",
+        "evidence_id"
+      ],
+      "title": "AARisk",
+      "type": "object"
+    },
     "Assessment": {
       "additionalProperties": false,
       "properties": {
@@ -152,6 +222,58 @@
           ],
           "default": null,
           "title": "Hours"
+        },
+        "design_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Design Hours"
+        },
+        "qc_hours_low": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qc Hours Low"
+        },
+        "qc_hours_high": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qc Hours High"
+        },
+        "productivity_hours_per_location": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Productivity Hours Per Location"
         },
         "similarity": {
           "anyOf": [
@@ -752,6 +874,19 @@
           "title": "Name",
           "type": "string"
         },
+        "planned_order": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Planned Order"
+        },
         "quantity": {
           "anyOf": [
             {
@@ -1109,6 +1244,106 @@
           "default": "1.0",
           "title": "Schema Version",
           "type": "string"
+        },
+        "aa_passages": {
+          "items": {
+            "$ref": "#/$defs/AAPassage"
+          },
+          "title": "Aa Passages",
+          "type": "array"
+        },
+        "available_engineering_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available Engineering Hours"
+        },
+        "affected_locations": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Affected Locations"
+        },
+        "circuit_structures": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Circuit Structures"
+        },
+        "confirmed_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed Start"
+        },
+        "interface": {
+          "anyOf": [
+            {
+              "enum": [
+                "transmission",
+                "distribution",
+                "distribution_fiber"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interface"
+        },
+        "complexity": {
+          "anyOf": [
+            {
+              "enum": [
+                "standard",
+                "high",
+                "very_high"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Complexity"
+        },
+        "aa_risks": {
+          "items": {
+            "$ref": "#/$defs/AARisk"
+          },
+          "title": "Aa Risks",
+          "type": "array"
         },
         "project_name": {
           "default": "",
