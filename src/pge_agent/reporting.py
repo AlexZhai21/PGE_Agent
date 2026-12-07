@@ -21,7 +21,7 @@ def render_report(run, editor_links=False):
         return value
     env = Environment(loader=FileSystemLoader(str(files("pge_agent") / "templates")),
                       autoescape=select_autoescape(["html"]))
-    source_pages = {e.evidence_id: e.page for e in run.evidence if e.page}
+    source_pages = {e.evidence_id: e.page for e in run.evidence if getattr(e, "page", None)}
     env.filters["display"] = display
     return env.get_template("report.html").render(passage=passage,source_pages=source_pages,run=run,p=run.project,f=run.forecast,
         hour_categories=["Scoping","30% Design","60% Design","90% / IFC","Construction Support","Closeout"],

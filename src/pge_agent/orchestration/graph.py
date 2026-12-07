@@ -5,14 +5,13 @@ from datetime import datetime, timezone
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from ..contracts.group2 import EngineeringProject
 from ..demo import NORTH_VALLEY_DEMO_SHA
-from ..intake import DocumentParser, FactExtractor, apply_fact, autofill_candidates
+from ..intake import DocumentParser, FactExtractor, apply_fact, autofill_candidates, track_corrections
 from ..models import ProjectRecord
 from ..pilot import supports_line
 from ..storage import RunStore
 from . import context
-from .blockers import next_operation, pause_for_blocker
+from .blockers import apply_blocker, next_operation, pause_for_blocker
 from . import reports, review, scheduling
 from .state import (
     ConfirmationPrompt,
@@ -22,6 +21,7 @@ from .state import (
     LocationConfirmation,
     RevisionEvent,
     SessionCheckpoint,
+    SessionProject,
     StartConfirmation,
 )
 
@@ -42,13 +42,16 @@ def parse_aa(state: ForecastState, runs: RunStore) -> ForecastState:
     suggestions = evidence
     for candidate in autofill_candidates(project, suggestions):
         project, suggestions = apply_fact(project, suggestions, candidate.evidence_id)
-    project = EngineeringProject.model_validate(project.model_dump())
+    for fact in suggestions:
+        if fact.field in ("construction_start", "affected_locations") and fact.status == "confirmed":
+            fact.status = "proposed"
+    project = SessionProject.model_validate(project.model_dump())
 
     return {"session": SessionCheckpoint.model_validate({
         **checkpoint.model_dump(mode="json"),
         "source_project": project,
         "project": project,
-        "evidence": evidence,
+        "evidence": suggestions,
         "intake_warnings": document.warnings,
         "demo": digest == NORTH_VALLEY_DEMO_SHA,
     }).model_dump(mode="json")}
@@ -77,7 +80,7 @@ def confirmation_route(state: ForecastState) -> str:
 def validate_scope_submission(prompt: ConfirmationPrompt, submission: ConfirmationSubmission) -> None:
     if "project_type" in prompt.allowed_fields:
         if not submission.project_type or not supports_line(
-            EngineeringProject(project_type=submission.project_type)
+            SessionProject(project_type=submission.project_type)
         ):
             raise ValueError("Enter a supported transmission-line project type.")
     elif submission.project_type is not None:
@@ -123,9 +126,15 @@ def confirm_inputs(state: ForecastState) -> ForecastState:
         timestamp=now,
         changes={key: (before[key], new) for key, new in after.items() if before[key] != new},
     )
+    reviewed = SessionProject.model_validate(after)
+    evidence = track_corrections(project, reviewed, checkpoint.evidence, "Initial engineer confirmation")
+    for fact in evidence:
+        if fact.field in fields and fact.status == "proposed":
+            fact.status = "confirmed" if str(fact.value) == str(after[fact.field]) else "superseded"
     updated = SessionCheckpoint.model_validate({
         **checkpoint.model_dump(mode="json"),
-        "project": EngineeringProject.model_validate(after),
+        "project": reviewed,
+        "evidence": evidence,
         "confirmations": confirmations,
         "revision": revision.revision,
         "parent_revision": revision.parent_revision,
@@ -155,7 +164,7 @@ def build_graph(runs: RunStore, engineering=None, retriever=None):
     graph.add_node("N16", context.context_node(reports.record_reliability))
     graph.add_node("N17", context.context_node(lambda checkpoint: reports.save_draft(checkpoint, runs)))
     graph.add_node("N18", review.pause_for_review)
-    graph.add_node("N19", review.apply_review)
+    graph.add_node("N19", lambda state: apply_blocker(state) if state.get("blocker_action") else review.apply_review(state))
     graph.add_node("N20", review.invalidate_derived)
     graph.add_node("N21", review.finalize_report)
     graph.add_edge(START, "N01")
@@ -164,11 +173,8 @@ def build_graph(runs: RunStore, engineering=None, retriever=None):
     graph.add_edge("N03", "N02")
     graph.add_conditional_edges(
         "N04",
-        lambda state: "N05" if (
-            (rules := state["session"]["results"]["rules"]) is not None and rules["data"] is not None
-            and not any(finding["severity"] == "blocker" for finding in rules["findings"])
-        ) else END,
-        {"N05": "N05", END: END},
+        lambda state: next_operation(state, "rules", "N05"),
+        {"N05": "N05", "N07": "N07", END: END},
     )
     for source, key, target in (
         ("N05", "material", "N06"),
@@ -180,7 +186,7 @@ def build_graph(runs: RunStore, engineering=None, retriever=None):
             source, lambda state, key=key, target=target: next_operation(state, key, target),
             {target: target, "N07": "N07", END: END},
         )
-    graph.add_edge("N07", "N02")
+    graph.add_edge("N07", "N19")
     graph.add_edge("N08", "N09")
     graph.add_conditional_edges(
         "N11", lambda state: bool(state["session"]["context_ready"]), {True: "N12", False: END}
@@ -198,9 +204,9 @@ def build_graph(runs: RunStore, engineering=None, retriever=None):
     graph.add_edge("N16", "N17")
     graph.add_edge("N17", "N18")
     graph.add_conditional_edges(
-        "N18", lambda state: state["review_action"]["action"], {"revise": "N19", "accept": "N21"}
+        "N18", lambda state: state["review_action"]["action"], {"revise": "N19", "recheck": "N19", "accept": "N21"}
     )
-    graph.add_edge("N19", "N20")
+    graph.add_conditional_edges("N19", lambda state: state["session"]["blocked_diagnostic"], {True: END, False: "N20"})
     graph.add_edge("N20", "N02")
     graph.add_edge("N21", END)
     return graph

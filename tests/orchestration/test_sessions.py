@@ -137,7 +137,9 @@ def test_north_valley_aa_requires_value_confirmation(tmp_path):
     approved = store.resume(session_id, submission_for(view, affected_locations=36))
     assert approved.checkpoint.source_project.affected_locations == 42
     assert approved.checkpoint.project.affected_locations == 36
-    assert approved.checkpoint.evidence == view.checkpoint.evidence
+    revised_facts = [e for e in approved.checkpoint.evidence if e.field == "affected_locations"]
+    assert any(e.origin == "document" and e.value == "42" and e.status == "superseded" for e in revised_facts)
+    assert any(e.origin == "user" and e.value == 36 and e.status == "confirmed" for e in revised_facts)
 
 
 def test_substation_aa_routes_to_scope_diagnostic(tmp_path):

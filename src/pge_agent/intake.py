@@ -136,7 +136,7 @@ def apply_fact(project: ProjectRecord, evidence: list[EvidenceItem], fact_id: st
             values["materials"].append({"name": fact.value})
     else:
         values[fact.field] = fact.value
-    result = ProjectRecord.model_validate(values)
+    result = type(project).model_validate(values)
     for e in copied:
         if fact.field not in ("aa_risks", "aa_passages", "materials") and e.field == fact.field and e.status == "confirmed":
             e.status = "superseded"

@@ -39,7 +39,7 @@ def add_session_commands(commands):
 
 
 def session_command(args):
-    from .contracts.group2 import EngineeringProject
+    from .orchestration.state import SessionProject
     from .orchestration.sessions import SessionStore
     from .orchestration.state import BlockerSubmission, ConfirmationSubmission, ReviewSubmission
 
@@ -50,7 +50,7 @@ def session_command(args):
         if args.aa:
             view = store.start_aa(args.aa.read_bytes(), args.aa.name, as_of=as_of)
         else:
-            project = EngineeringProject.model_validate_json(args.project.read_bytes())
+            project = SessionProject.model_validate_json(args.project.read_bytes())
             view = store.start(project, as_of=as_of)
     elif step == "inspect":
         view = store.inspect(args.session_id)
@@ -75,19 +75,25 @@ def session_command(args):
     print(view.model_dump_json(indent=2))
 
 
+def add_project_args(run):
+    run.add_argument("--project", required=True)
+    run.add_argument("--aa")
+    run.add_argument("--autofill", action="store_true", help="Fill empty fields from unambiguous AA suggestions.")
+    run.add_argument("--history")
+    run.add_argument("--forecast")
+    run.add_argument("--output")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Local Group 3 prototype")
     sub = parser.add_subparsers(dest="command", required=True)
     demo = sub.add_parser("demo")
     demo.add_argument("--scenario", choices=["complete","missing","conflict"], default="complete")
     demo.add_argument("--output", default=".local/exports")
-    run = sub.add_parser("run")
-    run.add_argument("--project", required=True)
-    run.add_argument("--aa")
-    run.add_argument("--autofill", action="store_true", help="Fill empty fields from unambiguous AA suggestions.")
-    run.add_argument("--history")
-    run.add_argument("--forecast")
-    run.add_argument("--output", default=".local/exports")
+    run = sub.add_parser("run", help="Start a checkpointed forecast from a reviewed project")
+    replay = sub.add_parser("replay", help="Replay legacy one-shot integration fixtures")
+    for cmd in (run, replay):
+        add_project_args(cmd)
     engineering = sub.add_parser("engineering", help="Exercise one segmented Group 2 operation")
     engineering.add_argument("operation", choices=OPERATIONS)
     engineering.add_argument("--request", required=True, help="Typed request JSON file")
@@ -136,7 +142,13 @@ def main():
         result = generate(sample.project, retriever=FixtureRetriever(sample),
                           forecaster=FixtureForecaster(sample), allow_demo=True)
     else:
-        project = ProjectRecord.model_validate_json(Path(args.project).read_text())
+        from .orchestration.state import SessionProject
+        from .orchestration.sessions import SessionStore
+        legacy = args.command == "replay" or bool(args.history or args.forecast or args.output)
+        if legacy and args.command == "run":
+            print("Using legacy fixture replay for explicit component/export flags. Use pge-agent replay for this mode.", file=sys.stderr)
+        model = ProjectRecord if legacy else SessionProject
+        project = model.model_validate_json(Path(args.project).read_bytes())
         documents, evidence = [], []
         if args.aa:
             data = Path(args.aa).read_bytes()
@@ -147,11 +159,18 @@ def main():
             if args.autofill:
                 for fact in autofill_candidates(project, evidence):
                     project, evidence = apply_fact(project, evidence, fact.evidence_id)
+        if not legacy:
+            from .demo import NORTH_VALLEY_DEMO_SHA
+            hashes = tuple(d.sha256 for d in documents)
+            view = SessionStore(store.root).start(project, as_of=date.today(), document_hashes=hashes,
+                                                  evidence=tuple(evidence), demo=hashes == (NORTH_VALLEY_DEMO_SHA,))
+            print(view.model_dump_json(indent=2))
+            return
         result = generate(project, documents=documents, evidence=evidence,
             retriever=JsonRetriever(Path(args.history).read_text()) if args.history else None,
             forecaster=JsonForecaster(Path(args.forecast).read_text()) if args.forecast else None)
     store.save(result)
-    output = Path(args.output) / result.run_id
+    output = Path(args.output or ".local/exports") / result.run_id
     output.mkdir(parents=True, exist_ok=True)
     (output / "report.html").write_text(render_report(result))
     (output / "assessment.json").write_text(result.model_dump_json(indent=2))

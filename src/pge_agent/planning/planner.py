@@ -5,9 +5,21 @@ import os
 from graphlib import TopologicalSorter
 from hashlib import sha256
 from importlib.resources import files
+from pathlib import Path
+from dotenv import dotenv_values
 from urllib.request import Request, urlopen
 
 from ..contracts.planning import PlanningProposal, ProposedTask
+
+
+def supported_distribution(checkpoint):
+    history = checkpoint.results.historical
+    distribution = getattr(history, "phase_distribution", None)
+    hours = checkpoint.results.hours
+    if (distribution and distribution.complete and distribution.labor_scope == "all_engineering"
+            and hours and hours.data and hours.data.labor_scope == distribution.labor_scope):
+        return distribution
+    return None
 
 
 def offline_proposal(checkpoint):
@@ -18,7 +30,10 @@ def offline_proposal(checkpoint):
         ("final_review", "Final design and QC"),
         ("ifc", "IFC release"),
     )
+    distribution = supported_distribution(checkpoint)
     return PlanningProposal(
+        evidence_ids=distribution.evidence_ids if distribution else [],
+        phase_shares=distribution.shares if distribution else None,
         tasks=[
             ProposedTask(task_id=task_id, phase=label, prerequisites=[stages[index - 1][0]] if index else [])
             for index, (task_id, label) in enumerate(stages)
@@ -58,22 +73,18 @@ def check_proposal(checkpoint, proposal):
     if proposal.phase_hours is not None:
         raise ValueError("Engineering calculations supply phase hours.")
     if proposal.phase_shares is not None:
-        history = checkpoint.results.historical
-        distribution = getattr(history, "phase_distribution", None)
-        if (
-            distribution is None or not distribution.complete
-            or distribution.labor_scope != "all_engineering"
-            or proposal.phase_shares != distribution.shares
-        ):
+        distribution = supported_distribution(checkpoint)
+        if distribution is None or proposal.phase_shares != distribution.shares:
             raise ValueError("Phase shares require a complete matching historical labor scope.")
 
 
 def propose(checkpoint, *, repair=False):
     prompt = files(__package__).joinpath("repair.md" if repair else "propose.md").read_text(encoding="utf-8")
     version = sha256(prompt.encode()).hexdigest()
-    model = os.getenv("PGE_PLANNER_MODEL")
-    endpoint = os.getenv("PGE_PLANNER_URL")
-    key = os.getenv("PGE_PLANNER_API_KEY")
+    config = {**dotenv_values(Path.cwd() / ".env", interpolate=False), **os.environ} if checkpoint.demo else {}
+    model = config.get("PGE_PLANNER_MODEL")
+    endpoint = config.get("PGE_PLANNER_URL")
+    key = config.get("PGE_PLANNER_API_KEY")
     if model and endpoint and key:
         # Only the explicit planner configuration enables a network request.
         reviewed = checkpoint.project.model_dump(
@@ -88,6 +99,7 @@ def propose(checkpoint, *, repair=False):
             "schema": PlanningProposal.model_json_schema(),
             "project": reviewed,
             "evidence_ids": sorted(evidence_ids(checkpoint)),
+            "phase_shares": offline_proposal(checkpoint).phase_shares,
             "historical": [
                 item.model_dump(
                     mode="json",

@@ -12,15 +12,16 @@ from langgraph.types import Command
 from langsmith import tracing_context
 
 from ..contracts.common import EvidenceItem
-from ..contracts.group2 import EngineeringProject
 from ..models import ProjectRecord
+from ..providers.group2.client import ComponentError
+from ..demo import NORTH_VALLEY_DEMO_SHA
 from ..storage import RunStore
-from .blockers import revise_blocker
+from .blockers import make_blocker_prompt, revise_blocker
 from .graph import build_graph, validate_scope_submission
-from .review import invalidate_derived, revised_project, validate_review
+from .review import invalidate_derived, revised_project, review_prompt, validate_review
 from .state import (
     ActiveBlocker, ActiveInterrupt, ActiveReview, BlockerSubmission, ConfirmationSubmission,
-    ReviewSubmission, SessionCheckpoint, SessionView,
+    ReviewSubmission, SessionCheckpoint, SessionProject, SessionView,
 )
 
 
@@ -62,29 +63,36 @@ class SessionStore:
             raise KeyError(config["configurable"]["thread_id"])
         checkpoint = SessionCheckpoint.model_validate(snapshot.values["session"])
         if any(task.error for task in snapshot.tasks):
-            return SessionView(checkpoint=checkpoint, status="error")
+            failed = ", ".join(task.name for task in snapshot.tasks if task.error)
+            return SessionView(checkpoint=checkpoint, status="error", recovery_note=f"Execution stopped at {failed}. Recovery retries the saved task.")
         if snapshot.interrupts:
             pause, = snapshot.interrupts
             payload = {**pause.value, "interrupt_id": pause.id}
             if payload["kind"] == "engineering_blocker":
                 return SessionView(
                     checkpoint=checkpoint, status="awaiting_blocker_resolution",
-                    interrupt=ActiveBlocker.model_validate(payload),
+                    interrupt=ActiveBlocker(**make_blocker_prompt(checkpoint).model_dump(), interrupt_id=pause.id),
                 )
             if payload["kind"] == "draft_review":
                 return SessionView(
                     checkpoint=checkpoint, status="awaiting_review",
-                    interrupt=ActiveReview.model_validate(payload),
+                    interrupt=ActiveReview(**review_prompt(checkpoint).model_dump(), interrupt_id=pause.id),
                 )
             return SessionView(
                 checkpoint=checkpoint, status="awaiting_initial_confirmation", interrupt=ActiveInterrupt.model_validate(payload)
             )
         if checkpoint.acceptance is not None:
             return SessionView(checkpoint=checkpoint, status="finalized")
+        if checkpoint.blocked_diagnostic:
+            return SessionView(checkpoint=checkpoint, status="diagnostic")
         if checkpoint.scope_status == "unsupported":
             return SessionView(checkpoint=checkpoint, status="unsupported_scope")
         status = "running" if snapshot.next else "ready" if checkpoint.context_ready else "diagnostic"
-        return SessionView(checkpoint=checkpoint, status=status)
+        recoverable = status == "diagnostic" and any(
+            "(provider_error)" in message or "provider could not load" in message for message in checkpoint.diagnostics
+        )
+        note = "Retry provider calls using the saved confirmed inputs." if recoverable else None
+        return SessionView(checkpoint=checkpoint, status=status, recovery_note=note)
 
     def start(
         self,
@@ -95,8 +103,12 @@ class SessionStore:
         evidence: tuple[EvidenceItem, ...] = (),
         demo: bool = False,
     ) -> SessionView:
+        if demo and (any(d != NORTH_VALLEY_DEMO_SHA for d in document_hashes) or any(
+            e.origin == "document" and e.document_id != NORTH_VALLEY_DEMO_SHA for e in evidence
+        )):
+            raise ValueError("Demo sessions require synthetic sources.")
         session_id = uuid4()
-        source = EngineeringProject.model_validate(project.model_dump(mode="json"))
+        source = SessionProject.model_validate(project.model_dump(mode="json"))
         reviewed = source.model_copy(update={"confirmed_start": None})
         checkpoint = SessionCheckpoint(
             session_id=session_id,
@@ -115,17 +127,26 @@ class SessionStore:
         path = self.runs.save_document(data)
         return self._start(SessionCheckpoint(
             session_id=uuid4(),
-            source_project=EngineeringProject(),
-            project=EngineeringProject(),
+            source_project=SessionProject(),
+            project=SessionProject(),
             document_hashes=[path.stem],
             aa_filename=Path(filename).name,
             as_of=as_of,
         ))
 
+    @staticmethod
+    def _invoke(graph, state, config, *, durability):
+        try:
+            graph.invoke(state, config, durability=durability)
+        except ComponentError as exc:
+            if exc.kind != "provider_error":
+                raise
+            # LangGraph retains the failed task. Recovery retries that node with its saved inputs.
+
     def _start(self, checkpoint: SessionCheckpoint) -> SessionView:
         session_id = checkpoint.session_id
         with self._execution_lock(session_id), self._open_graph(session_id) as (graph, config):
-            graph.invoke({"session": checkpoint.model_dump(mode="json")}, config, durability="sync")
+            self._invoke(graph, {"session": checkpoint.model_dump(mode="json")}, config, durability="sync")
             return self._view(graph, config)
 
     def inspect(self, session_id: UUID | str) -> SessionView:
@@ -156,7 +177,7 @@ class SessionStore:
                     self._read_artifact(submission.report_pdf_sha256, "pdf")
             else:
                 raise SessionConflict("The submission does not match the active form.")
-            graph.invoke(
+            self._invoke(graph, 
                 Command(resume={submission.interrupt_id: submission.model_dump(mode="json", exclude_unset=True)}),
                 config,
                 durability="sync",
@@ -184,16 +205,20 @@ class SessionStore:
             revised.prior_acceptances.append(acceptance)
             revised.acceptance = None
             state = invalidate_derived({"session": revised.model_dump(mode="json")})
-            graph.invoke(state, config, durability="sync")
+            self._invoke(graph, state, config, durability="sync")
             return self._view(graph, config)
 
     def recover(self, session_id: UUID | str) -> SessionView:
         session_id = UUID(str(session_id))
         with self._execution_lock(session_id), self._open_graph(session_id) as (graph, config):
             view = self._view(graph, config)
+            if view.status == "diagnostic" and view.recovery_note:
+                state = invalidate_derived({"session": view.checkpoint.model_dump(mode="json")})
+                self._invoke(graph, state, config, durability="sync")
+                return self._view(graph, config)
             if view.status not in {"running", "error"} or view.interrupt is not None:
                 raise SessionConflict("There is no interrupted execution to recover.")
-            graph.invoke(None, config, durability="sync")
+            self._invoke(graph, None, config, durability="sync")
             return self._view(graph, config)
 
     def _read_artifact(self, digest: str, extension: str) -> bytes:

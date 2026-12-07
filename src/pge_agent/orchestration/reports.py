@@ -7,10 +7,15 @@ from playwright.sync_api import Error as BrowserError
 
 from ..adapters import TemplateWriter
 from ..models import AssessmentRun, ForecastResult, Hours, MaterialResult, Milestone, Phase, Resource, Risk
+from ..contracts.group1 import HistoricalEvidence
+from ..contracts.group2 import EngineeringEvidence
+from ..models import EvidenceItem
+from ..validation import input_issues, validate_results
+from ..intake import DocumentParser
 from ..pdf_review import render_pdf
 from ..reporting import render_report
 from ..storage import save_content
-from .state import DraftReport
+from .state import DraftReport, SessionProject
 
 
 def engineering_results(checkpoint):
@@ -47,6 +52,12 @@ def compile_risks(checkpoint):
         Risk(description=row.description, likelihood=row.likelihood, mitigation=row.mitigation,
              impact="AA risk", evidence_ids=[row.evidence_id]) for row in checkpoint.project.aa_risks
     ]
+    risks.extend(Risk(description=row.description, likelihood=row.likelihood, impact=row.impact,
+                      mitigation=" ".join(filter(None, [
+                          row.mitigation, f"Action: {row.action}" if row.action else "",
+                          f"Status: {row.status}" if row.status else "", f"Category: {row.category}" if row.category else ""
+                      ])))
+                 for row in checkpoint.project.risk_register)
     seen = set()
     for result in engineering_results(checkpoint):
         for finding in result.findings:
@@ -78,6 +89,39 @@ def compile_risks(checkpoint):
 
 def record_reliability(checkpoint):
     checkpoint.reliability_note = "Reliability valuation is unavailable. This run used no ICE Calculator result."
+
+
+class SessionAssessment(AssessmentRun):
+    project: SessionProject
+    evidence: list[EvidenceItem | HistoricalEvidence | EngineeringEvidence]
+
+
+def report_refs(results, milestones, phases):
+    refs = {}
+    def bind(output, result, field):
+        if result and field in result.numeric_refs:
+            refs[output] = result.numeric_refs[field]
+
+    bind("schedule_buffer_days", results.rules, "internal_reserve_days")
+    bind("recommended_start", results.schedule, "kickoff")
+    for output, field in (("total", "expected"), ("low", "low"), ("high", "high")):
+        bind(f"hours.{output}", results.hours, field)
+    phase_source = results.schedule if results.schedule and results.schedule.data and results.schedule.data.phase_hours else results.hours
+    for i, name in enumerate(phases):
+        for output in (f"phases.{i}.hours", f"hours.phases.{name}"):
+            bind(output, phase_source, f"phase_hours.{name}")
+    deadlines = results.guardrails.data.deadlines if results.guardrails and results.guardrails.data else []
+    deadline_indices = {d.milestone_id: i for i, d in enumerate(deadlines)}
+    for i, name in enumerate(milestones):
+        if name in deadline_indices:
+            for field in ("requested", "internal_target"):
+                bind(f"milestones.{i}.{field}", results.guardrails, f"deadlines.{deadline_indices[name]}.{field}")
+        bind(f"milestones.{i}.external_forecast", results.schedule, f"milestones.{name}")
+    if results.material and results.material.data:
+        for i, _ in enumerate(results.material.data.materials):
+            for dest, src in (("lead_weeks","lead_weeks"), ("need_by","need_by"), ("order_by","latest_order"), ("buffered_order_by","preferred_order")):
+                bind(f"materials.{i}.{dest}", results.material, f"materials.{i}.{src}")
+    return refs
 
 
 def report_assessment(checkpoint):
@@ -139,17 +183,25 @@ def report_assessment(checkpoint):
         risks=checkpoint.risks,
         assumptions=list(dict.fromkeys(assumptions)),
         calculations=[calculation for result in engineering_results(checkpoint) for calculation in result.calculations],
-        numeric_refs={"hours.total": results.hours.numeric_refs["expected"]} if hours else {},
+        numeric_refs=report_refs(results, milestones, phases),
     )
     history = results.historical
     assessment = TemplateWriter().draft(project, history, forecast)
     previous = checkpoint.draft_reports[-1] if checkpoint.draft_reports else None
-    return AssessmentRun(
+    evidence = [*checkpoint.evidence, *history.evidence]
+    for result in engineering_results(checkpoint):
+        for item in result.evidence:
+            if item not in evidence:
+                evidence.append(item)
+    issues = input_issues(project, checkpoint.evidence)
+    errors = validate_results(project, history, forecast, assessment, evidence)
+    errors.extend(issue.question for issue in issues if issue.kind == "conflict")
+    return SessionAssessment(
         run_id=uuid5(checkpoint.session_id, str(checkpoint.revision)).hex,
         parent_run_id=previous.run_id if previous else None,
-        project=project, evidence=[*checkpoint.evidence, *history.evidence],
-        issues=[], history=history, forecast=forecast, assessment=assessment,
-        validation_errors=[], demo=checkpoint.demo,
+        project=project, evidence=evidence,
+        issues=issues, history=history, forecast=forecast, assessment=assessment,
+        validation_errors=errors, demo=checkpoint.demo,
         versions={"workflow": "segmented-1", "history": history.provider_version,
                   "forecast": forecast.provider_version},
     )
@@ -159,6 +211,17 @@ def save_draft(checkpoint, runs):
     if any(report.revision == checkpoint.revision for report in checkpoint.draft_reports):
         return
     record = report_assessment(checkpoint)
+    if any(item.origin == "document" for item in record.evidence):
+        pages = {}
+        for digest in checkpoint.document_hashes:
+            path = runs.root / "documents" / f"{digest}.pdf"
+            if path.is_file():
+                document = DocumentParser().parse(path.read_bytes(), checkpoint.aa_filename or path.name)
+                if document.sha256 == digest:
+                    pages.update({(document.document_id, page.page): page.text for page in document.pages})
+        for item in record.evidence:
+            if item.origin == "document" and (not item.original_text.strip() or item.original_text not in pages.get((item.document_id, item.page), "")):
+                record.validation_errors.append(f"Evidence {item.evidence_id} does not resolve to its source page and excerpt.")
     folder = runs.root / "forecast-artifacts"
     pdf = None
     try:
@@ -173,5 +236,5 @@ def save_draft(checkpoint, runs):
     data = save_content(folder, payload, "json")
     checkpoint.draft_reports.append(DraftReport(
         revision=checkpoint.revision, run_id=record.run_id, pdf=pdf,
-        html=html.stem, json_sha256=data.stem,
+        integrity_errors=record.validation_errors, html=html.stem, json_sha256=data.stem,
     ))

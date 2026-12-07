@@ -38,3 +38,13 @@ class ConductorInputs(Record):
     screening_answers: dict[str, Literal["yes", "no", "unknown", "na"]] = Field(default_factory=dict)
     candidates: list[ConductorCandidate] = Field(default_factory=list, max_length=3)
     selected_candidate_id: str | None = None
+
+
+class EngineerRisk(Record):
+    category: str = ""
+    description: str = Field(min_length=1)
+    likelihood: str = ""
+    impact: str = ""
+    mitigation: str = ""
+    action: str = ""
+    status: str = ""

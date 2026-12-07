@@ -1,13 +1,15 @@
 # Group 3 implementation report
 
-**Updated December 6, 2026. Group 3's local session workflow is implemented through draft acceptance and amendment.** The pilot runs without a model key. The production Group 1 retriever and Group 2's complete engineering provider are still needed for live acceptance.
+**Updated December 7, 2026. Group 3's local session workflow is implemented through draft acceptance and amendment.** The pilot runs without a model key. The production Group 1 retriever and Group 2's complete engineering provider are still needed for live acceptance.
+
+[Detailed 21-node workflow report](forecast-workflow.md) ? [Flow diagram](forecast-workflow.svg) ? [Windows walkthrough](../examples/walk_forecast.py)
 
 ## Current system
 
 - Streamlit and the CLI share a 21-node LangGraph workflow with durable SQLite confirmation, blocker, and draft review pauses. It retains inputs, rule versions, prior drafts, review events and accepted PDF hashes across restarts.
 - Group 1 retrieval uses the reviewed project and typed history boundary. The synthetic North Valley AA exercises historical comparisons. The December Group 2 pilot supplies current hours, partial guardrails and partial material timing.
 - The offline planner builds a task proposal and passes it to Group 2 for schedule calculation and validation when supported. An optional model adapter uses the same typed boundary. The live pilot generates a partial draft because full material, conductor, capacity and validation coverage is still pending.
-- Changes to a draft or an amendment create a child revision and refresh engineering results. Earlier report artifacts and acceptances remain available. The original synchronous report workflow remains accessible under Legacy.
+- Changes to a draft or an amendment create a child revision and refresh engineering results. Earlier report artifacts and acceptances remain available. Earlier saved reports open in a read-only archive.
 
 
 ## Deliverable tracker
@@ -92,3 +94,9 @@ The Streamlit and CLI forms show revisions and submit an audited batch through t
 ### 12. Local verification and integration handoff · December 6, 2026
 
 All 21 node IDs are registered. The application suite passed 72 tests and the standalone Group 2 suite passed 33 checks on macOS with Python 3.11.9. The North Valley walkthrough ran without a model key, revised 504 to 672 hours through the local December adapter, and produced a seven-page draft PDF. The synthetic full-provider acceptance test also ran with actual Chromium-rendered PDFs. [Architecture](architecture.md) · [Provider handoff](integration.md)
+
+### Post-review fixes and verification, December 7, 2026
+
+The graph validates the assembled report, preserves scoped provider evidence and calculation references, and gates acceptance on both engineering feasibility and report integrity. Hard findings route to targeted engineer correction. A transient provider exception can resume at the failed node. The structured review form supports reforecasting and comparison against the preceding saved draft. The optional model reads local configuration for synthetic sessions. Legacy fixture replay remains available through the CLI.
+
+On Windows with Python 3.11.9, the North Valley walkthrough produced two PDFs, 504 then 672 hours, and zero final report integrity errors. The local Morro Bay AA stopped at unsupported scope before the first engineering call. The [workflow report](forecast-workflow.md) records the remaining provider dependencies and test commands.

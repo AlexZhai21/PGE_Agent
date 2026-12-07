@@ -4,7 +4,6 @@ from functools import lru_cache
 
 from ..contracts.group2 import EngineeringRequest, RuleRequest
 from ..demo import NORTH_VALLEY_DEMO_SHA, PilotDemoRetriever
-from ..models import MaterialInput, ProjectRecord
 from ..providers.group1 import UnavailableRetriever, installed_retriever, validate_history
 from ..providers.group2.client import ComponentError, installed_engineering
 from .state import SessionCheckpoint
@@ -24,6 +23,8 @@ def _provider_call(checkpoint, client, operation, request):
             return None
         return result
     except ComponentError as exc:
+        if exc.kind == "provider_error":
+            raise
         checkpoint.diagnostics.append(f"{exc.operation} ({exc.kind}): {exc}")
         return None
 
@@ -60,13 +61,7 @@ def check_conductor(checkpoint, client):
 
 
 def retrieve_history(checkpoint, retriever):
-    project = checkpoint.project
-    base = project.model_dump(mode="json", include=set(ProjectRecord.model_fields))
-    # Group 1's published request does not include Group 2's procurement-only fields.
-    base["materials"] = [
-        row.model_dump(mode="json", include=set(MaterialInput.model_fields)) for row in project.materials
-    ]
-    reviewed = ProjectRecord.model_validate(base)
+    reviewed = checkpoint.project.historical_project()
     try:
         if retriever is None:
             retriever = (
@@ -131,8 +126,7 @@ def engineering_nodes(client):
             try:
                 engineering = resolve()
             except Exception as exc:
-                checkpoint.diagnostics.append(f"Group 2 provider could not load ({type(exc).__name__}).")
-                return
+                raise ComponentError(operation.__name__, "provider_error", "Group 2 provider could not load.") from exc
             operation(checkpoint, engineering)
         return context_node(node)
 

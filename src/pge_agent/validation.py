@@ -76,8 +76,8 @@ def input_issues(project, evidence):
 
 def validate_results(project, history, forecast, assessment, evidence):
     errors = []
-    expected = fingerprint(project)
     for label, result in (("Group 1", history), ("Group 2", forecast)):
+        expected = fingerprint(project.historical_project() if label == "Group 1" else project)
         if result.input_fingerprint != expected:
             errors.append(f"{label} result belongs to different inputs; rerun the component.")
     ids = [e.evidence_id for e in evidence]

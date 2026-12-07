@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue, StringConstraints, model_validator
 
+from ..contracts.engineering_inputs import EngineerRisk
 from ..contracts.common import EvidenceItem, Record
 from ..contracts.group1 import HistoryResponse
 from ..contracts.group2 import (
@@ -80,6 +81,7 @@ class DraftReport(Record):
     run_id: str
     pdf: DocumentHash | None = None
     html: DocumentHash
+    integrity_errors: list[str] | None = None
     json_sha256: DocumentHash
 
 
@@ -90,12 +92,22 @@ class Acceptance(Record):
     timestamp: datetime
 
 
+class SessionProject(EngineeringProject):
+    """Report-only review inputs outside the published provider request."""
+    risk_register: list[EngineerRisk] = Field(default_factory=list)
+    extra_context: str = ""
+    idle_facility_removal: bool | None = None
+
+    def input_identity(self):
+        return EngineeringProject.model_validate(self.model_dump(include=set(EngineeringProject.model_fields))).input_identity()
+
+
 class SessionCheckpoint(Record):
     session_id: UUID
     revision: int = Field(default=1, ge=1)
     parent_revision: int | None = Field(default=None, ge=1)
-    source_project: EngineeringProject
-    project: EngineeringProject
+    source_project: SessionProject
+    project: SessionProject
     document_hashes: list[DocumentHash] = Field(default_factory=list)
     aa_filename: str | None = None
     intake_warnings: list[str] = Field(default_factory=list)
@@ -111,6 +123,7 @@ class SessionCheckpoint(Record):
     revisions: list[RevisionEvent] = Field(default_factory=list)
     demo: bool = False
     diagnostics: list[str] = Field(default_factory=list)
+    blocked_diagnostic: bool = False
     context_ready: bool = False
     risks: list[Risk] = Field(default_factory=list)
     reliability_note: str | None = None
@@ -164,6 +177,7 @@ class BlockerPrompt(Record):
     kind: Literal["engineering_blocker"] = "engineering_blocker"
     revision: int
     findings: list[Finding]
+    editable_paths: list[str] = Field(default_factory=list)
     can_change_start: bool = False
     material_fields: dict[str, list[str]] = Field(default_factory=dict)
 
@@ -185,6 +199,10 @@ class ProcurementPatch(Record):
 
 
 class BlockerSubmission(GuardedSubmission):
+    action: Literal["correct", "recheck", "save_diagnostic"] = "correct"
+    changes: dict[str, JsonValue] = Field(default_factory=dict)
+    confirm_count: bool = False
+    confirm_interface: bool = False
     reason: Actor
     construction_start: date | None = None
     confirm_construction_start: bool = False
@@ -203,7 +221,7 @@ class ActiveReview(ReviewPrompt):
 
 
 class ReviewSubmission(GuardedSubmission):
-    action: Literal["revise", "accept"]
+    action: Literal["revise", "recheck", "accept"]
     report_pdf_sha256: DocumentHash | None = None
     reason: Actor | None = None
     changes: dict[str, JsonValue] = Field(default_factory=dict)
@@ -213,6 +231,7 @@ class ReviewSubmission(GuardedSubmission):
 
 
 class SessionView(Record):
+    recovery_note: str | None = None
     checkpoint: SessionCheckpoint
     status: Literal["awaiting_initial_confirmation", "awaiting_blocker_resolution", "awaiting_review", "finalized", "ready", "running", "unsupported_scope", "diagnostic", "error"]
     interrupt: ActiveInterrupt | ActiveBlocker | ActiveReview | None = None
@@ -220,4 +239,5 @@ class SessionView(Record):
 
 class ForecastState(TypedDict):
     session: dict[str, JsonValue]
+    blocker_action: NotRequired[dict[str, JsonValue] | None]
     review_action: NotRequired[dict[str, JsonValue] | None]

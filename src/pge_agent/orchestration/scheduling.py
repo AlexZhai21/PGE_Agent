@@ -46,7 +46,7 @@ def validate_plan(checkpoint, client):
 def schedule_route(state):
     session = state["session"]
     result = session["results"]["schedule"]
-    if result is not None and result["data"] is not None:
+    if result and result["data"] is not None and not any(f["severity"] == "blocker" for f in result["findings"]):
         return "N14"
     return _finding_route(session, result)
 

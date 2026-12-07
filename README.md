@@ -6,6 +6,8 @@ The local pilot extracts cited facts from an Advance Authorization (AA), applies
 
 See the [Group 3 implementation report](docs/implementation-status.md) for the current capabilities, completed deliverables, and verification results.
 
+For a Windows walkthrough, per-node completion status, and test commands, see the [workflow report](docs/forecast-workflow.md) and [diagram](docs/forecast-workflow.svg).
+
 ## Run locally
 
 Python 3.11+ (verified with Python 3.13 on macOS):
@@ -25,9 +27,9 @@ For the exact dependency versions used during validation, install `requirements-
 4. Save the displayed session ID. **Reopen forecast session** restores the current confirmation, blocker, or draft after restart. Use **Saved reports and revision changes** to retrieve earlier artifacts.
 5. Configure a local Chrome or Chromium for PDF rendering with `python -m playwright install chromium` if Chrome is unavailable. HTML and JSON drafts are available independently of the browser.
 
-The local December adapter supplies partial engineering results. A live feasible acceptance requires Group 2's complete calculation and validation, including material and conductor disposition. Local acceptance records the reviewer and exact PDF hash. The **Legacy** tabs preserve existing saved reports.
+The local December adapter supplies partial engineering results. A live feasible acceptance requires Group 2's complete calculation and validation, including material and conductor disposition. Local acceptance records the reviewer and exact PDF hash. The **Earlier reports** tab opens archived reports read-only.
 
-The planner uses an offline proposal by default. Optional model settings are listed in [.env.example](.env.example). Export those variables into the process environment only when an approved endpoint and key are available.
+The planner uses an offline proposal by default. Optional model settings are listed in [.env.example](.env.example). For synthetic sessions, settings can come from a local `.env` or the process environment. Process settings take precedence. Live sessions use the offline planner.
 
 ## Command-line examples
 
@@ -55,14 +57,14 @@ Results and the SQLite database are stored under `.local/` (override with `PGE_A
 
 See [integration contracts](docs/integration.md), [architecture](docs/architecture.md), and the JSON Schemas in `docs/schemas/`. The UI exports the reviewed project record and displays its fingerprint. An adapter response must match that fingerprint, preventing stale results from being treated as current.
 
-The older sidebar demonstrations use fixed response pairs. The North Valley session uses synthetic historical observations and the installed engineering adapter. Live sessions use the registered Group 1 retriever. The legacy path also accepts matching historical JSON.
+The CLI fixture demonstrations use fixed response pairs. The North Valley session uses synthetic historical observations and the installed engineering adapter. Live sessions use the registered Group 1 retriever. The legacy path also accepts matching historical JSON.
 
 ## Report reference
 
 - [Project Report Template Mockup](https://drive.google.com/file/d/1I6MbMMJTrPWSRw5XwNsV2O79pdxfOcFP/view)
 - [Morro Bay AA intake example](https://drive.google.com/file/d/1DDOdzqVfhlARRbJuRtPqkuIUtsqvcC6_/view)
 
-The report reproduces the mockup's section order, portrait format, blue headings/table headers, and confidentiality footer. Tables flow across pages rather than reproducing the mockup's clipped placeholders. References, component versions, open questions, and demo status are included. The report tab also includes an editable PDF viewer and PDF download. Open **Open editable PDF**, select a highlighted passage or use the passage menu, edit its text, and choose **Save as new revision**. The child draft retains its parent and the original calculations. For a numerical change, edit the project inputs and regenerate the forecast. The PDF renderer uses a local Chrome installation or Chromium installed with `python -m playwright install chromium`.
+The report reproduces the mockup's section order, portrait format, blue headings/table headers, and confidentiality footer. Tables flow across pages rather than reproducing the mockup's clipped placeholders. References, component versions, open questions, and demo status are included. In a forecast session, open **Saved reports and revision changes** to preview or download a PDF. Use the structured review form to correct inputs and regenerate the forecast. The PDF renderer uses a local Chrome installation or Chromium installed with `python -m playwright install chromium`.
 
 ## Current limits and unresolved rules
 

@@ -17,7 +17,7 @@ Responses must set `input_fingerprint` to that identity. It covers the normalize
 
 Group 1 owns data access, selection, weighting, and statistics. Implement `retrieve(project: ProjectRecord)`. The request is the same reviewed project JSON exported by Streamlit. Use its available scope, affected locations, work type, voltage, line miles, terrain, HFTD tier, and materials. Compute the response identity with `fingerprint(project)` above. Project edits require a fresh response. [Request schema](schemas/ProjectRecord.json) · [Example request](../examples/manual-project.json)
 
-The default workflow discovers a zero-argument provider factory registered under the Python entry-point group `pge_agent.historical_retrievers` with the name `group1`. It calls `factory().retrieve(project)`. With no installed provider, real projects show history as unavailable. Uploading a Group 1 JSON response overrides discovery for that run.
+The default workflow discovers a zero-argument provider factory registered under the Python entry-point group `pge_agent.historical_retrievers` with the name `group1`. It calls `factory().retrieve(project)`. With no installed provider, real projects show history as unavailable. The legacy fixture replay CLI also accepts a matching Group 1 JSON file.
 
 ```toml
 [project.entry-points."pge_agent.historical_retrievers"]
@@ -40,7 +40,7 @@ The installed provider can return a typed response or a mapping. JSON import use
 All three examples match the example request linked above. The available example demonstrates a completed search with no eligible matches. The demo example carries a populated QC record with explicitly invented figures. [Available](../examples/group1/available.json) · [Unavailable](../examples/group1/unavailable.json) · [Demo](../examples/group1/demo.json)
 
 ```sh
-pge-agent run --project examples/manual-project.json --history examples/group1/available.json
+pge-agent replay --project examples/manual-project.json --history examples/group1/available.json
 python -m pytest -q tests/contracts/test_group1.py
 ```
 
@@ -53,7 +53,7 @@ python -m pytest -q tests/contracts/test_group1.py
 
 ## Segmented engineering provider (Group 2)
 
-Group 2 owns the rules, supplier data, conductor evaluation, schedule calculation, and engineering verdict. Group 3 supplies the reviewed inputs and checks the identity, shape, and calculation references of every response. The proposed segmented contract is version 2.0. The durable Streamlit and CLI sessions use the segmented interface. Earlier Streamlit reports and the legacy `pge-agent run` command use the interface below. [Contract](../src/pge_agent/contracts/group2.py) · [Request definitions and response bundle schema](schemas/Group2Operations.json)
+Group 2 owns the rules, supplier data, conductor evaluation, schedule calculation, and engineering verdict. Group 3 supplies the reviewed inputs and checks the identity, shape, and calculation references of every response. The proposed segmented contract is version 2.0. The durable Streamlit and CLI sessions use the segmented interface. Earlier Streamlit reports and the legacy `pge-agent replay` command use the interface below. [Contract](../src/pge_agent/contracts/group2.py) · [Request definitions and response bundle schema](schemas/Group2Operations.json)
 
 | Method | Input | Output and local December coverage |
 |---|---|---|
@@ -113,7 +113,7 @@ Evidence IDs must be unique across the input and both component responses. Use s
 
 1. Implement the Python `HistoricalRetriever` and `ForecastEngine` protocols.
 2. Supply JSON through the application's component-response upload controls.
-3. CLI: `pge-agent run --project project.json --history history.json --forecast forecast.json`.
+3. CLI: `pge-agent replay --project project.json --history history.json --forecast forecast.json`.
 
 The synthetic examples in `examples/` provide a complete response pair. The CLI `demo` command is the explicit mode for running them. Normal real-project CLI runs reject demo component results.
 

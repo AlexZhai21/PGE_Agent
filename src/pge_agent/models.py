@@ -67,6 +67,11 @@ class ProjectRecord(Record):
     engineer_risks: list[str] = Field(default_factory=list)
     scope: str = ""
 
+    def historical_project(self) -> ProjectRecord:
+        base = self.model_dump(mode="json", include=set(ProjectRecord.model_fields))
+        base["materials"] = [row.model_dump(mode="json", include=set(MaterialInput.model_fields)) for row in self.materials]
+        return ProjectRecord.model_validate(base)
+
     def input_identity(self) -> str:
         return _legacy_project_fingerprint(self)
 
