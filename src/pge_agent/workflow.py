@@ -1,7 +1,8 @@
 from .adapters import TemplateWriter, installed_retriever, UnavailableForecaster, UnavailableRetriever
 from .demo import NORTH_VALLEY_DEMO_SHA, PilotDemoRetriever
 from .pilot import PilotForecaster
-from .models import AssessmentRun, HistoricalContext, InputIssue, fingerprint
+from .models import AssessmentRun, InputIssue
+from .providers.group1 import StaleHistoryError, validate_history
 from .validation import input_issues, validate_results
 
 
@@ -19,24 +20,28 @@ def generate(project, evidence=None, documents=None, retriever=None, forecaster=
     failures = []
     try:
         retriever = retriever or installed_retriever()
-        history = HistoricalContext.model_validate(retriever.retrieve(project))
-        if history.input_fingerprint != fingerprint(project):
-            failures.append("Group 1 response belongs to different inputs; rerun historical retrieval.")
-            history = UnavailableRetriever().retrieve(project)
+        history = validate_history(project, retriever.retrieve(project))
+    except StaleHistoryError as exc:
+        history = UnavailableRetriever().retrieve(project)
+        failures.append(str(exc))
     except Exception as exc:
         history = UnavailableRetriever().retrieve(project)
         failures.append(f"Group 1 response could not be validated ({type(exc).__name__}).")
+    demo_allowed = demo_document or (allow_demo and not documents and not any(e.origin == "document" for e in evidence))
+    demo_error = "Synthetic results are allowed only in an explicit demo without real AA documents."
+    if history.status == "demo" and not demo_allowed:
+        raise ValueError(demo_error)
     try:
         forecast = forecaster.forecast(project, history)
     except Exception as exc:
         forecast = UnavailableForecaster().forecast(project, history)
         failures.append(f"Group 2 response could not be validated ({type(exc).__name__}).")
     demo = history.status == "demo" or forecast.status == "demo"
-    if demo and not demo_document and (not allow_demo or documents or any(e.origin == "document" for e in evidence)):
-        raise ValueError("Synthetic results are allowed only in an explicit demo without real AA documents.")
+    if demo and not demo_allowed:
+        raise ValueError(demo_error)
+    issues = input_issues(project, evidence)
     evidence += history.evidence + forecast.evidence
     assessment = writer.draft(project, history, forecast)
-    issues = input_issues(project, evidence)
     if isinstance(forecaster, PilotForecaster):
         if project.construction_start and project.confirmed_start != project.construction_start:
             issues.append(InputIssue(field="confirmed_start", kind="missing", owner="Project engineer",

@@ -1,0 +1,88 @@
+{
+  "schema_version": "2.0",
+  "input_fingerprint": "c910154cac048f252e4678014b6c16cf0d8177bfaa303314873080c110dcc852",
+  "provider_version": "group1-contract-example",
+  "as_of": "2026-12-06",
+  "status": "demo",
+  "dataset": {
+    "version": "synthetic-register-v1",
+    "selection_method": "Illustrative comparison by project type.",
+    "coverage_start": "2024-01-01",
+    "coverage_end": "2024-12-31"
+  },
+  "comparables": [
+    {
+      "project_id": "SYNTHETIC-QC-01",
+      "basis": "synthetic",
+      "similarity": 0.8,
+      "rationale": "Both records describe transmission-line pole replacement.",
+      "matched_features": [
+        "project_type"
+      ],
+      "affected_locations": 20,
+      "labor_scope": "qc_only",
+      "hours": 60,
+      "qc_hours_actual": 60,
+      "phase_hours": {
+        "30%": 24,
+        "60%": 36
+      },
+      "observed_start": "2024-05-06",
+      "observed_finish": "2024-05-10",
+      "elapsed_duration_workdays": 5,
+      "evidence_ids": [
+        "demo:g1:qc-log"
+      ]
+    }
+  ],
+  "productivity_statistics": [
+    {
+      "unit": "hours_per_affected_location",
+      "labor_scope": "qc_only",
+      "order_type": "pole replacement",
+      "sample_size": 1,
+      "low": 3,
+      "median": 3,
+      "high": 3,
+      "method": "QC hours divided by affected locations in the sole example.",
+      "evidence_ids": [
+        "demo:g1:qc-log"
+      ]
+    }
+  ],
+  "phase_distribution": {
+    "labor_scope": "qc_only",
+    "order_type": "pole replacement",
+    "sample_size": 1,
+    "shares": {
+      "30%": 0.4,
+      "60%": 0.6
+    },
+    "activity_codes": {
+      "30%": [
+        "example-qc-a"
+      ],
+      "60%": [
+        "example-qc-b"
+      ]
+    },
+    "complete": true,
+    "method": "Non-cumulative shares of the recorded QC budget.",
+    "evidence_ids": [
+      "demo:g1:qc-log"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "demo:g1:qc-log",
+      "field": "historical_qc",
+      "original_text": "Synthetic record: 20 affected locations, 24 and 36 QC hours, May 6–10, 2024.",
+      "origin": "synthetic",
+      "source_ref": "synthetic-register-v1 / QC-01",
+      "status": "confirmed"
+    }
+  ],
+  "limitations": [
+    "Invented measurements cover QC only. The phase mix applies only to QC labor."
+  ]
+}

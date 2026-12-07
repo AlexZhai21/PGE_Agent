@@ -1,6 +1,6 @@
 # Group 1 and 2 integration
 
-All JSON records use `schema_version: "1.0"`; unknown properties are rejected. Dates use ISO `YYYY-MM-DD`. Missing values use JSON `null`, not zero or empty estimates.
+The reviewed project and forecast contracts use schema version 1.0. Group 1 retrieval accepts historical responses in versions 1.0 and 2.0. Unknown properties are rejected. Dates use ISO `YYYY-MM-DD`. Use JSON `null` for missing measurements.
 
 ## Input identity
 
@@ -15,11 +15,84 @@ Responses must set `input_fingerprint` to that identity. It covers the normalize
 
 ## HistoricalContext (Group 1)
 
-Return `provider_version`, `status`, `comparables`, `evidence`, and `limitations`. Each comparable includes project ID, hours where known, similarity where available, a selection explanation, evidence IDs, and a basis of `actual`, `benchmark`, or `synthetic`. Evidence IDs must resolve. Design hours, QC-hour ranges, and productivity in hours per location have separate optional fields. Preserve the distinction when supplying comparison records.
+Group 1 owns data access, selection, weighting, and statistics. Implement `retrieve(project: ProjectRecord)`. The request is the same reviewed project JSON exported by Streamlit. Use its available scope, affected locations, work type, voltage, line miles, terrain, HFTD tier, and materials. Compute the response identity with `fingerprint(project)` above. Project edits require a fresh response. [Request schema](schemas/ProjectRecord.json) · [Example request](../examples/manual-project.json)
 
 The default workflow discovers a zero-argument provider factory registered under the Python entry-point group `pge_agent.historical_retrievers` with the name `group1`. It calls `factory().retrieve(project)`. With no installed provider, real projects show history as unavailable. Uploading a Group 1 JSON response overrides discovery for that run.
 
-## ForecastResult (Group 2)
+```toml
+[project.entry-points."pge_agent.historical_retrievers"]
+group1 = "your_package.provider:create_retriever"
+```
+
+### Proposed version 2 response
+
+| Field | Meaning |
+|---|---|
+| Identity and coverage | Supply `schema_version: "2.0"`, input fingerprint, provider version, as-of date, and status. For a completed or partial search, identify the dataset version, selection method, and known coverage dates. |
+| Comparables | Return zero to three unique projects with selection rationale, matched features, labor scope, basis, and evidence IDs. Use `hours` for the declared scope. Separate design hours, observed QC hours, QC ranges, and productivity per affected location. |
+| Time and phases | Observed elapsed workdays require start and finish dates. Optional non-cumulative phase shares identify labor scope, activity-code mapping, sample size, order type, and completeness. Complete shares sum to one within rounding tolerance. A QC-only distribution describes only the QC budget. |
+| Statistics | Productivity uses hours per affected location. Duration uses elapsed workdays. Both carry sample size, scope, order type, method, evidence, and low/median/high values. Providers may omit unsupported statistics. |
+| Evidence | Each observation references evidence supplied in the same v2 response. Use unique IDs, a source locator such as dataset/record ID, a description, and origin `historical` or `synthetic`. The saved assessment retains the locator and original observations. |
+| Status | `available` permits a completed search with zero matches. `partial` includes observed results or coverage with limitations. `unavailable` supplies a reason and no observations. Synthetic evidence or comparables require `demo` and an authorized demo run. |
+
+The installed provider can return a typed response or a mapping. JSON import uses the same boundary checks. Group 3 reads existing v1 responses and saved assessments in their original format. It does not infer missing labor scope or reclassify old measurements. The pilot uses comparisons as context and calculates engineering hours independently. [Python contract](../src/pge_agent/contracts/group1.py) · [Version 2 schema](schemas/HistoricalContextV2.json) · [Version 1 schema](schemas/HistoricalContext.json)
+
+All three examples match the example request linked above. The available example demonstrates a completed search with no eligible matches. The demo example carries a populated QC record with explicitly invented figures. [Available](../examples/group1/available.json) · [Unavailable](../examples/group1/unavailable.json) · [Demo](../examples/group1/demo.json)
+
+```sh
+pge-agent run --project examples/manual-project.json --history examples/group1/available.json
+python -m pytest -q tests/contracts/test_group1.py
+```
+
+## Segmented engineering provider (Group 2)
+
+Group 2 owns the rules, supplier data, conductor evaluation, schedule calculation, and engineering verdict. Group 3 supplies the reviewed inputs and checks the identity, shape, and calculation references of every response. The proposed segmented contract is version 2.0. The current Streamlit forecast still uses the legacy interface below. The future graph and the standalone `pge-agent engineering` command use the segmented interface. [Contract](../src/pge_agent/contracts/group2.py) · [Request definitions and response bundle schema](schemas/Group2Operations.json)
+
+| Method | Input | Output and local December coverage |
+|---|---|---|
+| `initialize_rules` | Reviewed project and fixed as-of date | Policy version, source, supported rates and offsets, unresolved policies. Unsupported project types return unavailable. |
+| `check_material_feasibility` | Project, as-of date, pinned rules | Per-material targets and planned receipt where inputs permit. Local coverage is partial. Inventory, reservation, actual order, and confirmed delivery are carried through for a full provider. A late planned receipt yields a warning. Physical feasibility remains unknown. |
+| `assess_conductor` | Same context, with screening answers, season, ampacity, candidates and engineer selection | Applicability, screen, eligible candidates, recommendation and missing inputs. Local pilot capability unavailable. |
+| `calculate_hours` | Same context, affected count and reviewed work type | December location estimate, rate and labor scope. Set `interface_confirmed` only after the engineer confirms the work type. An unconfirmed work type uses the provisional rate. Zero or missing count requires an applicability or input check. |
+| `calculate_guardrails` | Same context, construction confirmation, complexity and requested dates | Partial design guardrails for standard/high complexity, with a separate internal target. An entered IFC commitment is preserved. Local permit and contracting dependencies remain unresolved. |
+| `calculate_schedule` | Same context plus hours, guardrails, material response, proposal, and conductor response when relevant | Task dates, capacity, milestones, critical drivers and order checks. Local pilot capability unavailable. |
+| `validate_forecast` | Full schedule request plus its calculated schedule response | Engineering feasibility and findings for the exact plan. Local pilot capability unavailable. |
+
+Register a zero-argument factory in the provider package. With no registered factory the client loads the partial December adapter. Individual missing methods yield typed unavailable responses; `client.supported_operations` shows which methods a provider implements.
+
+```toml
+[project.entry-points."pge_agent.engineering_providers"]
+group2 = "your_package.provider:create_provider"
+```
+
+Each method accepts one request model and returns the corresponding `Result[T]` or JSON-compatible mapping. The project shape extends the existing reviewed record with staffing, conductor data, material IDs and verified procurement fields. Existing project fingerprints are preserved until engineering-specific inputs are populated. Material rows without explicit IDs use revision-local positional identifiers. Assign stable IDs for material editing across revisions. [Example request](../examples/group2/rule-request.json) · [Example replay bundle](../examples/group2/rule-response.json)
+
+```python
+from pathlib import Path
+from pge_agent.contracts.group2 import EngineeringRequest, RuleRequest
+from pge_agent.providers.group2 import installed_engineering
+
+client = installed_engineering()
+initial = RuleRequest.model_validate_json(Path("examples/group2/rule-request.json").read_bytes())
+rules = client.call("initialize_rules", initial)
+if rules.data is not None:
+    reviewed = EngineeringRequest(project=initial.project, as_of=initial.as_of, rules=rules)
+    materials = client.call("check_material_feasibility", reviewed)
+```
+
+Use `result_for(operation, request, provider_version, ...)` in a Python provider to construct the envelope. A cross-language provider can reproduce its request digest from the normalized request, including defaults, wrapped as `{"operation": ..., "request": ...}` and serialized as sorted-key compact JSON using the Python reference implementation. The project fingerprint, request fingerprint, as-of date, pinned rule version, and proposal fingerprint (schedule/validation) are checked on receipt. Recompute after edits. Quantitative and date fields under `data` use dotted reference paths to calculations with matching values and units. Findings carry rule IDs, severities, affected fields and resolution options. [Client and identity checks](../src/pge_agent/providers/group2/client.py)
+
+Read `status`, `findings`, and the engineering verdict independently. A supplier-confirmed impossibility can return `infeasible` and a blocker. Missing reservation information can return `unknown` and a targeted missing-input blocker. An unsupported operation returns `unavailable`, no payload, and a limitation. Provider execution failures raise `ComponentError(kind="provider_error")`; invalid requests and malformed or stale responses have separate error kinds. Demo responses carry `demo=true` and require explicit demo mode.
+
+```sh
+pge-agent engineering initialize_rules --request examples/group2/rule-request.json
+pge-agent engineering initialize_rules --request examples/group2/rule-request.json --responses examples/group2/rule-response.json
+python -m pytest -q tests/contracts/test_group2.py
+```
+
+To exercise synthetic paths, construct `EngineeringClient(DemoEngineeringProvider(case), allow_demo=True)` or use the CLI's `--demo` flag. Cases are `clear`, `blocked`, and `missing_reservation`. The mock supplies fixed example outputs for exercising all seven calls. Production rule selection, conductor workbook parity, supplier commitments, capacity scheduling, and validation await the Group 2 implementation.
+
+## Legacy ForecastResult (Group 2)
 
 Return `provider_version`, `status`, `rule_version`, hours, milestones, phase breakdown, materials, risks, resources, permits, assumptions, calculations, and supporting evidence as available. `available` can contain partial results. `unavailable` must not contain numerical/date forecasts.
 

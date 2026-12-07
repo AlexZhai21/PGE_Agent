@@ -10,8 +10,12 @@ TARGET_BUFFER = timedelta(weeks=6)
 MATERIAL_ADVANCE = timedelta(weeks=30)
 
 
+def location_rates():
+    return {**RULES["interface_hours"], "provisional": 12}
+
+
 def location_estimate(count, interface):
-    rates = {**RULES["interface_hours"], "provisional": 12}
+    rates = location_rates()
     key = interface or "provisional"
     estimate = hours({"interface": key, "engineering_hours": {"structures": count}},
                      {**RULES, "interface_hours": rates})["interface"]

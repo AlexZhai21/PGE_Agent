@@ -1,0 +1,146 @@
+{
+  "initialize_rules": {
+    "schema_version": "2.0",
+    "operation": "initialize_rules",
+    "provider_version": "december-segmented-1",
+    "input_fingerprint": "9190d20711cd0e03d37cd7e2168891d5b42800370270fdd07a5aa9bd767cbc09",
+    "request_fingerprint": "cc26f0ac21856cb853b62b31053bdc3b8a675f55490911d050dee994b23e8f9e",
+    "as_of": "2026-12-06",
+    "rule_version": "PG&E working direction 2026-12-04",
+    "proposal_fingerprint": null,
+    "status": "available",
+    "demo": false,
+    "data": {
+      "policy_id": "december-tline-pilot",
+      "version": "PG&E working direction 2026-12-04",
+      "source": "group2_forecasting.pilot and its versioned rules.json",
+      "scope": "Transmission-line pilot",
+      "calendar": null,
+      "lead_table_version": null,
+      "rates_per_location": {
+        "provisional": 12.0,
+        "transmission": 10.0,
+        "distribution": 16.0,
+        "distribution_fiber": 20.0
+      },
+      "design_offsets_weeks": {
+        "standard": [
+          16,
+          8
+        ],
+        "high": [
+          20,
+          10
+        ]
+      },
+      "design_anchor": "confirmed construction start",
+      "internal_reserve_days": 42,
+      "material_advance_days": 210,
+      "severities": {},
+      "assumptions": [],
+      "unresolved": [
+        "Supplier availability and reservations",
+        "Very-high complexity and IFC reserve",
+        "Conductor evaluation",
+        "Capacity schedule and final feasibility"
+      ]
+    },
+    "findings": [],
+    "limitations": [],
+    "evidence": [],
+    "calculations": [
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:rates_per_location.provisional",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 12.0,
+        "unit": "hours/location",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:rates_per_location.transmission",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 10.0,
+        "unit": "hours/location",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:rates_per_location.distribution",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 16.0,
+        "unit": "hours/location",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:rates_per_location.distribution_fiber",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 20.0,
+        "unit": "hours/location",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:design_offsets_weeks.standard.0",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 16.0,
+        "unit": "weeks",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:design_offsets_weeks.standard.1",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 8.0,
+        "unit": "weeks",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:design_offsets_weeks.high.0",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 20.0,
+        "unit": "weeks",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:design_offsets_weeks.high.1",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 10.0,
+        "unit": "weeks",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:internal_reserve_days",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 42.0,
+        "unit": "days",
+        "evidence_ids": []
+      },
+      {
+        "schema_version": "1.0",
+        "calculation_id": "group2:initialize_rules:material_advance_days",
+        "description": "group2_forecasting.pilot and its versioned rules.json",
+        "value": 210.0,
+        "unit": "days",
+        "evidence_ids": []
+      }
+    ],
+    "numeric_refs": {
+      "rates_per_location.provisional": "group2:initialize_rules:rates_per_location.provisional",
+      "rates_per_location.transmission": "group2:initialize_rules:rates_per_location.transmission",
+      "rates_per_location.distribution": "group2:initialize_rules:rates_per_location.distribution",
+      "rates_per_location.distribution_fiber": "group2:initialize_rules:rates_per_location.distribution_fiber",
+      "design_offsets_weeks.standard.0": "group2:initialize_rules:design_offsets_weeks.standard.0",
+      "design_offsets_weeks.standard.1": "group2:initialize_rules:design_offsets_weeks.standard.1",
+      "design_offsets_weeks.high.0": "group2:initialize_rules:design_offsets_weeks.high.0",
+      "design_offsets_weeks.high.1": "group2:initialize_rules:design_offsets_weeks.high.1",
+      "internal_reserve_days": "group2:initialize_rules:internal_reserve_days",
+      "material_advance_days": "group2:initialize_rules:material_advance_days"
+    }
+  }
+}

@@ -1,49 +1,25 @@
 """Stable component boundaries; no network calls or implicit model execution."""
-from importlib.metadata import entry_points
 from typing import Protocol
 
-from .models import (Assessment, Claim, ForecastResult, HistoricalContext,
+from .contracts.group1 import HistoricalRetriever, HistoryResponse
+from .providers.group1 import JsonRetriever, UnavailableRetriever, installed_retriever
+from .models import (Assessment, Claim, ForecastResult,
                      ProjectRecord, fingerprint)
 
 
-class HistoricalRetriever(Protocol):
-    def retrieve(self, project: ProjectRecord) -> HistoricalContext: ...
-
-
 class ForecastEngine(Protocol):
-    def forecast(self, project: ProjectRecord, history: HistoricalContext) -> ForecastResult: ...
+    def forecast(self, project: ProjectRecord, history: HistoryResponse) -> ForecastResult: ...
 
 
 class AssessmentWriter(Protocol):
-    def draft(self, project: ProjectRecord, history: HistoricalContext,
+    def draft(self, project: ProjectRecord, history: HistoryResponse,
               forecast: ForecastResult) -> Assessment: ...
-
-
-def installed_retriever():
-    providers = entry_points(group="pge_agent.historical_retrievers", name="group1")
-    if len(providers) > 1:
-        raise ValueError("Multiple Group 1 retrieval providers are installed.")
-    return next(iter(providers)).load()() if providers else UnavailableRetriever()
-
-
-class UnavailableRetriever:
-    def retrieve(self, project):
-        return HistoricalContext(input_fingerprint=fingerprint(project), provider_version="unavailable-1",
-            status="unavailable", limitations=["Group 1 integration has not supplied comparable projects."])
 
 
 class UnavailableForecaster:
     def forecast(self, project, history):
         return ForecastResult(input_fingerprint=fingerprint(project), provider_version="unavailable-1",
             status="unavailable", assumptions=["Group 2 integration has not supplied a supported forecast."])
-
-
-class JsonRetriever:
-    def __init__(self, data: str):
-        self.data = data
-
-    def retrieve(self, project):
-        return HistoricalContext.model_validate_json(self.data)
 
 
 class JsonForecaster:

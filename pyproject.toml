@@ -16,8 +16,7 @@ test = ["pytest>=8,<10"]
 pge-agent = "pge_agent.cli:main"
 
 [tool.setuptools]
-packages = ["pge_agent", "group2_forecasting"]
-package-dir = {pge_agent = "src/pge_agent", group2_forecasting = "forecasting-prototype"}
+package-dir = {"" = "src", group2_forecasting = "forecasting-prototype"}
 
 [tool.setuptools.package-data]
 group2_forecasting = ["rules.json"]

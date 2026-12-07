@@ -318,6 +318,340 @@
       "title": "Comparable",
       "type": "object"
     },
+    "ComparableV2": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hours"
+        },
+        "design_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Design Hours"
+        },
+        "qc_hours_low": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qc Hours Low"
+        },
+        "qc_hours_high": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qc Hours High"
+        },
+        "productivity_hours_per_location": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Productivity Hours Per Location"
+        },
+        "similarity": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Similarity"
+        },
+        "rationale": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "basis": {
+          "enum": [
+            "actual",
+            "benchmark",
+            "synthetic"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "labor_scope": {
+          "enum": [
+            "design_only",
+            "qc_only",
+            "design_and_qc_only",
+            "all_engineering",
+            "unknown"
+          ],
+          "title": "Labor Scope",
+          "type": "string"
+        },
+        "matched_features": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Matched Features",
+          "type": "array"
+        },
+        "affected_locations": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Affected Locations"
+        },
+        "completion_year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completion Year"
+        },
+        "qc_hours_actual": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qc Hours Actual"
+        },
+        "phase_hours": {
+          "anyOf": [
+            {
+              "patternProperties": {
+                "\\S": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "propertyNames": {
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phase Hours"
+        },
+        "actual_milestones": {
+          "anyOf": [
+            {
+              "patternProperties": {
+                "\\S": {
+                  "format": "date",
+                  "type": "string"
+                }
+              },
+              "propertyNames": {
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual Milestones"
+        },
+        "observed_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed Start"
+        },
+        "observed_finish": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed Finish"
+        },
+        "elapsed_duration_workdays": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Duration Workdays"
+        },
+        "documented_risks": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Documented Risks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "rationale",
+        "evidence_ids",
+        "basis",
+        "labor_scope",
+        "matched_features"
+      ],
+      "title": "ComparableV2",
+      "type": "object"
+    },
+    "Dataset": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Version",
+          "type": "string"
+        },
+        "selection_method": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Selection Method",
+          "type": "string"
+        },
+        "coverage_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage Start"
+        },
+        "coverage_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage End"
+        }
+      },
+      "required": [
+        "version",
+        "selection_method"
+      ],
+      "title": "Dataset",
+      "type": "object"
+    },
     "DocumentPage": {
       "additionalProperties": false,
       "properties": {
@@ -342,6 +676,88 @@
         "text"
       ],
       "title": "DocumentPage",
+      "type": "object"
+    },
+    "DurationStatistic": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "labor_scope": {
+          "enum": [
+            "design_only",
+            "qc_only",
+            "design_and_qc_only",
+            "all_engineering",
+            "unknown"
+          ],
+          "title": "Labor Scope",
+          "type": "string"
+        },
+        "order_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Order Type",
+          "type": "string"
+        },
+        "sample_size": {
+          "exclusiveMinimum": 0,
+          "title": "Sample Size",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "low": {
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        },
+        "median": {
+          "minimum": 0,
+          "title": "Median",
+          "type": "number"
+        },
+        "high": {
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "method": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Method",
+          "type": "string"
+        },
+        "unit": {
+          "const": "elapsed_workdays",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "labor_scope",
+        "order_type",
+        "sample_size",
+        "evidence_ids",
+        "low",
+        "median",
+        "high",
+        "method",
+        "unit"
+      ],
+      "title": "DurationStatistic",
       "type": "object"
     },
     "EvidenceItem": {
@@ -737,6 +1153,242 @@
         "status"
       ],
       "title": "HistoricalContext",
+      "type": "object"
+    },
+    "HistoricalContextV2": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "provider_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable",
+            "demo"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "dataset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dataset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "comparables": {
+          "items": {
+            "$ref": "#/$defs/ComparableV2"
+          },
+          "maxItems": 3,
+          "title": "Comparables",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/HistoricalEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "productivity_statistics": {
+          "items": {
+            "$ref": "#/$defs/ProductivityStatistic"
+          },
+          "title": "Productivity Statistics",
+          "type": "array"
+        },
+        "duration_statistics": {
+          "items": {
+            "$ref": "#/$defs/DurationStatistic"
+          },
+          "title": "Duration Statistics",
+          "type": "array"
+        },
+        "phase_distribution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PhaseDistribution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limitations": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "input_fingerprint",
+        "provider_version",
+        "status",
+        "as_of"
+      ],
+      "title": "HistoricalContextV2",
+      "type": "object"
+    },
+    "HistoricalEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "evidence_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Units"
+        },
+        "original_text": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Original Text",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "historical",
+            "synthetic"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "document_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Id"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "status": {
+          "default": "proposed",
+          "enum": [
+            "proposed",
+            "confirmed",
+            "missing",
+            "superseded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "source_ref": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "field",
+        "original_text",
+        "origin",
+        "source_ref"
+      ],
+      "title": "HistoricalEvidence",
       "type": "object"
     },
     "Hours": {
@@ -1234,6 +1886,194 @@
         "name"
       ],
       "title": "Phase",
+      "type": "object"
+    },
+    "PhaseDistribution": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "labor_scope": {
+          "enum": [
+            "design_only",
+            "qc_only",
+            "design_and_qc_only",
+            "all_engineering",
+            "unknown"
+          ],
+          "title": "Labor Scope",
+          "type": "string"
+        },
+        "order_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Order Type",
+          "type": "string"
+        },
+        "sample_size": {
+          "exclusiveMinimum": 0,
+          "title": "Sample Size",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "shares": {
+          "minProperties": 1,
+          "patternProperties": {
+            "\\S": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Shares",
+          "type": "object"
+        },
+        "activity_codes": {
+          "patternProperties": {
+            "\\S": {
+              "items": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Activity Codes",
+          "type": "object"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "method": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Method",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "labor_scope",
+        "order_type",
+        "sample_size",
+        "evidence_ids",
+        "shares",
+        "activity_codes",
+        "complete",
+        "method"
+      ],
+      "title": "PhaseDistribution",
+      "type": "object"
+    },
+    "ProductivityStatistic": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "labor_scope": {
+          "enum": [
+            "design_only",
+            "qc_only",
+            "design_and_qc_only",
+            "all_engineering",
+            "unknown"
+          ],
+          "title": "Labor Scope",
+          "type": "string"
+        },
+        "order_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Order Type",
+          "type": "string"
+        },
+        "sample_size": {
+          "exclusiveMinimum": 0,
+          "title": "Sample Size",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "low": {
+          "minimum": 0,
+          "title": "Low",
+          "type": "number"
+        },
+        "median": {
+          "minimum": 0,
+          "title": "Median",
+          "type": "number"
+        },
+        "high": {
+          "minimum": 0,
+          "title": "High",
+          "type": "number"
+        },
+        "method": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Method",
+          "type": "string"
+        },
+        "unit": {
+          "const": "hours_per_affected_location",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "labor_scope",
+        "order_type",
+        "sample_size",
+        "evidence_ids",
+        "low",
+        "median",
+        "high",
+        "method",
+        "unit"
+      ],
+      "title": "ProductivityStatistic",
       "type": "object"
     },
     "ProjectRecord": {
@@ -1753,7 +2593,14 @@
     },
     "evidence": {
       "items": {
-        "$ref": "#/$defs/EvidenceItem"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          {
+            "$ref": "#/$defs/HistoricalEvidence"
+          }
+        ]
       },
       "title": "Evidence",
       "type": "array"
@@ -1766,7 +2613,15 @@
       "type": "array"
     },
     "history": {
-      "$ref": "#/$defs/HistoricalContext"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HistoricalContext"
+        },
+        {
+          "$ref": "#/$defs/HistoricalContextV2"
+        }
+      ],
+      "title": "History"
     },
     "forecast": {
       "$ref": "#/$defs/ForecastResult"

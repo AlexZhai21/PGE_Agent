@@ -6,12 +6,10 @@ from datetime import date, datetime, timezone
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-
-class Record(BaseModel):
-    model_config = ConfigDict(extra="forbid", validate_assignment=True, allow_inf_nan=False)
-    schema_version: Literal["1.0"] = "1.0"
+from .contracts.common import EvidenceItem, Record
+from .contracts.group1 import Comparable, HistoricalContext, HistoricalEvidence, HistoryResponse
 
 
 class MaterialInput(Record):
@@ -69,8 +67,15 @@ class ProjectRecord(Record):
     engineer_risks: list[str] = Field(default_factory=list)
     scope: str = ""
 
+    def input_identity(self) -> str:
+        return _legacy_project_fingerprint(self)
+
 
 def fingerprint(project: ProjectRecord) -> str:
+    return project.input_identity()
+
+
+def _legacy_project_fingerprint(project: ProjectRecord) -> str:
     # Preserve existing adapter fingerprints when all newly introduced inputs are absent.
     data = project.model_dump(mode="json")
     for key in ("affected_locations", "circuit_structures", "confirmed_start", "interface", "complexity", "aa_risks", "aa_passages", "available_engineering_hours"):
@@ -96,47 +101,12 @@ class ParsedDocument(Record):
     warnings: list[str] = Field(default_factory=list)
 
 
-class EvidenceItem(Record):
-    evidence_id: str
-    field: str
-    value: str | float | int | bool | None = None
-    units: str | None = None
-    original_text: str
-    origin: Literal["document", "user", "synthetic"]
-    document_id: str | None = None
-    page: int | None = Field(default=None, ge=1)
-    status: Literal["proposed", "confirmed", "missing", "superseded"] = "proposed"
-    reason: str | None = None
-
-
 class InputIssue(Record):
     field: str
     kind: Literal["missing", "conflict", "unsupported", "warning"]
     question: str
     owner: str
     affected_output: str
-
-
-class Comparable(Record):
-    project_id: str
-    hours: float | None = Field(default=None, ge=0)
-    design_hours: float | None = Field(default=None, ge=0)
-    qc_hours_low: float | None = Field(default=None, ge=0)
-    qc_hours_high: float | None = Field(default=None, ge=0)
-    productivity_hours_per_location: float | None = Field(default=None, ge=0)
-    similarity: float | None = Field(default=None, ge=0, le=1)
-    rationale: str
-    evidence_ids: list[str] = Field(default_factory=list)
-    basis: Literal["actual", "benchmark", "synthetic"]
-
-
-class HistoricalContext(Record):
-    input_fingerprint: str
-    provider_version: str
-    status: Literal["available", "unavailable", "demo"]
-    comparables: list[Comparable] = Field(default_factory=list)
-    evidence: list[EvidenceItem] = Field(default_factory=list)
-    limitations: list[str] = Field(default_factory=list)
 
 
 class Calculation(Record):
@@ -258,9 +228,9 @@ class AssessmentRun(Record):
     reviewer: str | None = None
     project: ProjectRecord
     documents: list[ParsedDocument] = Field(default_factory=list)
-    evidence: list[EvidenceItem] = Field(default_factory=list)
+    evidence: list[EvidenceItem | HistoricalEvidence] = Field(default_factory=list)
     issues: list[InputIssue]
-    history: HistoricalContext
+    history: HistoryResponse
     forecast: ForecastResult
     assessment: Assessment
     validation_errors: list[str]

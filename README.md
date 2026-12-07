@@ -4,6 +4,8 @@ Local project intake, evidence review, integration with Groups 1 and 2, and repo
 
 The local pilot extracts cited facts from an Advance Authorization (AA), applies Group 2’s December 4 planning rules to reviewed transmission-line inputs, and saves a report that engineers can revise. The calculations and report writer run locally. A production Group 1 historical data provider is still needed for live comparisons.
 
+See the [Group 3 implementation report](docs/implementation-status.md) for the current capabilities, completed deliverables, and verification results.
+
 ## Run locally
 
 Python 3.11+ (verified with Python 3.13 on macOS):

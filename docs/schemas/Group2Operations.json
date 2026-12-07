@@ -1,0 +1,3490 @@
+{
+  "$defs": {
+    "AAPassage": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "section": {
+          "enum": [
+            "Full project scope",
+            "Submitted milestones",
+            "Procurement"
+          ],
+          "title": "Section",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "section",
+        "text",
+        "evidence_id"
+      ],
+      "title": "AAPassage",
+      "type": "object"
+    },
+    "AARisk": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "likelihood": {
+          "title": "Likelihood",
+          "type": "string"
+        },
+        "mitigation": {
+          "title": "Mitigation",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "likelihood",
+        "mitigation",
+        "evidence_id"
+      ],
+      "title": "AARisk",
+      "type": "object"
+    },
+    "Calculation": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "calculation_id": {
+          "title": "Calculation Id",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "calculation_id",
+        "description",
+        "value",
+        "unit"
+      ],
+      "title": "Calculation",
+      "type": "object"
+    },
+    "CandidateAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "eligible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Eligible"
+        },
+        "seasonal_ampacity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seasonal Ampacity"
+        },
+        "total_cost": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Cost"
+        },
+        "normalized_cost": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Normalized Cost"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "eligible",
+        "rationale"
+      ],
+      "title": "CandidateAssessment",
+      "type": "object"
+    },
+    "ConductorAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "applicable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Applicable"
+        },
+        "screen": {
+          "enum": [
+            "go",
+            "no_go",
+            "pending",
+            "not_applicable"
+          ],
+          "title": "Screen",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/CandidateAssessment"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "recommended_candidate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommended Candidate"
+        },
+        "missing_inputs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Inputs",
+          "type": "array"
+        },
+        "procurement_implications": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Procurement Implications",
+          "type": "array"
+        }
+      },
+      "required": [
+        "applicable",
+        "screen"
+      ],
+      "title": "ConductorAssessment",
+      "type": "object"
+    },
+    "ConductorCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "candidate_id": {
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "seasonal_ampacity": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Seasonal Ampacity",
+          "type": "object"
+        },
+        "cost_per_foot": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Per Foot"
+        },
+        "structure_modifications": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Structure Modifications",
+          "type": "object"
+        },
+        "modification_unit_costs": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Modification Unit Costs",
+          "type": "object"
+        },
+        "other_cost": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Other Cost"
+        }
+      },
+      "required": [
+        "candidate_id"
+      ],
+      "title": "ConductorCandidate",
+      "type": "object"
+    },
+    "ConductorInputs": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "season": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Season"
+        },
+        "required_ampacity": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Ampacity"
+        },
+        "screening_answers": {
+          "additionalProperties": {
+            "enum": [
+              "yes",
+              "no",
+              "unknown",
+              "na"
+            ],
+            "type": "string"
+          },
+          "title": "Screening Answers",
+          "type": "object"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/ConductorCandidate"
+          },
+          "maxItems": 3,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "selected_candidate_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selected Candidate Id"
+        }
+      },
+      "title": "ConductorInputs",
+      "type": "object"
+    },
+    "Deadline": {
+      "additionalProperties": false,
+      "properties": {
+        "milestone_id": {
+          "title": "Milestone Id",
+          "type": "string"
+        },
+        "requested": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested"
+        },
+        "latest": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest"
+        },
+        "internal_target": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Internal Target"
+        },
+        "anchor": {
+          "title": "Anchor",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "milestone_id",
+        "anchor",
+        "rule_id"
+      ],
+      "title": "Deadline",
+      "type": "object"
+    },
+    "EngineeringEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "policy",
+            "supplier",
+            "engineering_record"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "source_ref": {
+          "minLength": 1,
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "original_text": {
+          "minLength": 1,
+          "title": "Original Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "origin",
+        "source_ref",
+        "original_text"
+      ],
+      "title": "EngineeringEvidence",
+      "type": "object"
+    },
+    "EngineeringHours": {
+      "additionalProperties": false,
+      "properties": {
+        "affected_locations": {
+          "exclusiveMinimum": 0,
+          "title": "Affected Locations",
+          "type": "integer"
+        },
+        "rate_per_location": {
+          "minimum": 0,
+          "title": "Rate Per Location",
+          "type": "number"
+        },
+        "baseline": {
+          "minimum": 0,
+          "title": "Baseline",
+          "type": "number"
+        },
+        "expected": {
+          "minimum": 0,
+          "title": "Expected",
+          "type": "number"
+        },
+        "labor_scope": {
+          "title": "Labor Scope",
+          "type": "string"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "adders": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Adders",
+          "type": "object"
+        },
+        "phase_hours": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Phase Hours",
+          "type": "object"
+        },
+        "role_hours": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Role Hours",
+          "type": "object"
+        }
+      },
+      "required": [
+        "affected_locations",
+        "rate_per_location",
+        "baseline",
+        "expected",
+        "labor_scope"
+      ],
+      "title": "EngineeringHours",
+      "type": "object"
+    },
+    "EngineeringMaterial": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "planned_order": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Planned Order"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "lead_weeks": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead Weeks"
+        },
+        "need_by": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Need By"
+        },
+        "material_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Material Id"
+        },
+        "specification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Specification"
+        },
+        "supplier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supplier"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "lead_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead Source"
+        },
+        "lead_as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead As Of"
+        },
+        "reserved": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reserved"
+        },
+        "in_stock": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Stock"
+        },
+        "actual_order": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual Order"
+        },
+        "confirmed_delivery": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed Delivery"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EngineeringMaterial",
+      "type": "object"
+    },
+    "EngineeringProject": {
+      "additionalProperties": false,
+      "description": "Reviewed project for the segmented protocol, including engineering-only inputs.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "aa_passages": {
+          "items": {
+            "$ref": "#/$defs/AAPassage"
+          },
+          "title": "Aa Passages",
+          "type": "array"
+        },
+        "available_engineering_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available Engineering Hours"
+        },
+        "affected_locations": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Affected Locations"
+        },
+        "circuit_structures": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Circuit Structures"
+        },
+        "confirmed_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed Start"
+        },
+        "interface": {
+          "anyOf": [
+            {
+              "enum": [
+                "transmission",
+                "distribution",
+                "distribution_fiber"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interface"
+        },
+        "complexity": {
+          "anyOf": [
+            {
+              "enum": [
+                "standard",
+                "high",
+                "very_high"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Complexity"
+        },
+        "aa_risks": {
+          "items": {
+            "$ref": "#/$defs/AARisk"
+          },
+          "title": "Aa Risks",
+          "type": "array"
+        },
+        "project_name": {
+          "default": "",
+          "title": "Project Name",
+          "type": "string"
+        },
+        "project_number": {
+          "default": "",
+          "title": "Project Number",
+          "type": "string"
+        },
+        "requestor": {
+          "default": "",
+          "title": "Requestor",
+          "type": "string"
+        },
+        "project_type": {
+          "default": "",
+          "title": "Project Type",
+          "type": "string"
+        },
+        "voltage_kv": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voltage Kv"
+        },
+        "structures": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Structures"
+        },
+        "line_miles": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line Miles"
+        },
+        "terrain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terrain"
+        },
+        "hftd_tier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hftd Tier"
+        },
+        "permitting": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Permitting"
+        },
+        "outage_required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outage Required"
+        },
+        "project_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Start"
+        },
+        "in_service_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Service Date"
+        },
+        "project_completion": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Completion"
+        },
+        "target_ifc": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Ifc"
+        },
+        "construction_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Construction Start"
+        },
+        "project_manager": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Manager"
+        },
+        "core_team": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Core Team"
+        },
+        "stakeholders": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Stakeholders",
+          "type": "object"
+        },
+        "contracted_engineering": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contracted Engineering"
+        },
+        "materials": {
+          "items": {
+            "$ref": "#/$defs/EngineeringMaterial"
+          },
+          "title": "Materials",
+          "type": "array"
+        },
+        "proposed_milestones": {
+          "additionalProperties": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Proposed Milestones",
+          "type": "object"
+        },
+        "engineer_risks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Engineer Risks",
+          "type": "array"
+        },
+        "scope": {
+          "default": "",
+          "title": "Scope",
+          "type": "string"
+        },
+        "staff_resources": {
+          "items": {
+            "$ref": "#/$defs/StaffResource"
+          },
+          "title": "Staff Resources",
+          "type": "array"
+        },
+        "conductor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConductorInputs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "interface_confirmed": {
+          "default": false,
+          "title": "Interface Confirmed",
+          "type": "boolean"
+        }
+      },
+      "title": "EngineeringProject",
+      "type": "object"
+    },
+    "EngineeringRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project": {
+          "$ref": "#/$defs/EngineeringProject"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rules": {
+          "$ref": "#/$defs/Result_RuleSnapshot_"
+        }
+      },
+      "required": [
+        "project",
+        "as_of",
+        "rules"
+      ],
+      "title": "EngineeringRequest",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "units": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Units"
+        },
+        "original_text": {
+          "title": "Original Text",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "document",
+            "user",
+            "synthetic"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "document_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Id"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "status": {
+          "default": "proposed",
+          "enum": [
+            "proposed",
+            "confirmed",
+            "missing",
+            "superseded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "field",
+        "original_text",
+        "origin"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "missing_required",
+            "infeasible",
+            "guideline",
+            "data_uncertainty",
+            "invalid_proposal"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "blocker",
+            "warning",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "affected_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Fields",
+          "type": "array"
+        },
+        "affected_material_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Material Ids",
+          "type": "array"
+        },
+        "affected_milestones": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Milestones",
+          "type": "array"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed"
+        },
+        "resolution_options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resolution Options",
+          "type": "array"
+        },
+        "calculation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Calculation Ids",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "recoverable_by_agent": {
+          "default": false,
+          "title": "Recoverable By Agent",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "rule_id",
+        "kind",
+        "severity",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "Guardrails": {
+      "additionalProperties": false,
+      "properties": {
+        "deadlines": {
+          "items": {
+            "$ref": "#/$defs/Deadline"
+          },
+          "title": "Deadlines",
+          "type": "array"
+        },
+        "prerequisites": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Prerequisites",
+          "type": "object"
+        },
+        "permitting_deadlines": {
+          "additionalProperties": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Permitting Deadlines",
+          "type": "object"
+        },
+        "contracting_dependency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contracting Dependency"
+        }
+      },
+      "required": [
+        "deadlines"
+      ],
+      "title": "Guardrails",
+      "type": "object"
+    },
+    "MaterialCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "feasibility": {
+          "enum": [
+            "feasible",
+            "infeasible",
+            "unknown"
+          ],
+          "title": "Feasibility",
+          "type": "string"
+        },
+        "materials": {
+          "items": {
+            "$ref": "#/$defs/MaterialTiming"
+          },
+          "title": "Materials",
+          "type": "array"
+        }
+      },
+      "required": [
+        "feasibility",
+        "materials"
+      ],
+      "title": "MaterialCheck",
+      "type": "object"
+    },
+    "MaterialTiming": {
+      "additionalProperties": false,
+      "properties": {
+        "material_id": {
+          "title": "Material Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "supplier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supplier"
+        },
+        "lead_weeks": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead Weeks"
+        },
+        "lead_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead Source"
+        },
+        "lead_as_of": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead As Of"
+        },
+        "reserved": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reserved"
+        },
+        "in_stock": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Stock"
+        },
+        "planned_order": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Planned Order"
+        },
+        "actual_order": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual Order"
+        },
+        "need_by": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Need By"
+        },
+        "latest_order": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest Order"
+        },
+        "preferred_order": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferred Order"
+        },
+        "estimated_delivery": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Delivery"
+        },
+        "confirmed_delivery": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed Delivery"
+        },
+        "earliest_construction": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest Construction"
+        }
+      },
+      "required": [
+        "material_id",
+        "name"
+      ],
+      "title": "MaterialTiming",
+      "type": "object"
+    },
+    "PlanningProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "tasks": {
+          "items": {
+            "$ref": "#/$defs/ProposedTask"
+          },
+          "title": "Tasks",
+          "type": "array"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "phase_shares": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phase Shares"
+        },
+        "phase_hours": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phase Hours"
+        },
+        "staffing": {
+          "items": {
+            "$ref": "#/$defs/StaffResource"
+          },
+          "title": "Staffing",
+          "type": "array"
+        },
+        "proposed_dates": {
+          "additionalProperties": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Proposed Dates",
+          "type": "object"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tasks",
+        "rationale"
+      ],
+      "title": "PlanningProposal",
+      "type": "object"
+    },
+    "ProposedTask": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "phase": {
+          "title": "Phase",
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "prerequisites": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Prerequisites",
+          "type": "array"
+        }
+      },
+      "required": [
+        "task_id",
+        "phase"
+      ],
+      "title": "ProposedTask",
+      "type": "object"
+    },
+    "Result_ConductorAssessment_": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "initialize_rules",
+            "check_material_feasibility",
+            "assess_conductor",
+            "calculate_hours",
+            "calculate_guardrails",
+            "calculate_schedule",
+            "validate_forecast"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "request_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Request Fingerprint",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "proposal_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Fingerprint"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "demo": {
+          "default": false,
+          "title": "Demo",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConductorAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EvidenceItem"
+              },
+              {
+                "$ref": "#/$defs/EngineeringEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "numeric_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Numeric Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "operation",
+        "provider_version",
+        "input_fingerprint",
+        "request_fingerprint",
+        "as_of",
+        "status"
+      ],
+      "title": "Result[ConductorAssessment]",
+      "type": "object"
+    },
+    "Result_EngineeringHours_": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "initialize_rules",
+            "check_material_feasibility",
+            "assess_conductor",
+            "calculate_hours",
+            "calculate_guardrails",
+            "calculate_schedule",
+            "validate_forecast"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "request_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Request Fingerprint",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "proposal_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Fingerprint"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "demo": {
+          "default": false,
+          "title": "Demo",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EngineeringHours"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EvidenceItem"
+              },
+              {
+                "$ref": "#/$defs/EngineeringEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "numeric_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Numeric Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "operation",
+        "provider_version",
+        "input_fingerprint",
+        "request_fingerprint",
+        "as_of",
+        "status"
+      ],
+      "title": "Result[EngineeringHours]",
+      "type": "object"
+    },
+    "Result_Guardrails_": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "initialize_rules",
+            "check_material_feasibility",
+            "assess_conductor",
+            "calculate_hours",
+            "calculate_guardrails",
+            "calculate_schedule",
+            "validate_forecast"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "request_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Request Fingerprint",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "proposal_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Fingerprint"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "demo": {
+          "default": false,
+          "title": "Demo",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Guardrails"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EvidenceItem"
+              },
+              {
+                "$ref": "#/$defs/EngineeringEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "numeric_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Numeric Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "operation",
+        "provider_version",
+        "input_fingerprint",
+        "request_fingerprint",
+        "as_of",
+        "status"
+      ],
+      "title": "Result[Guardrails]",
+      "type": "object"
+    },
+    "Result_MaterialCheck_": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "initialize_rules",
+            "check_material_feasibility",
+            "assess_conductor",
+            "calculate_hours",
+            "calculate_guardrails",
+            "calculate_schedule",
+            "validate_forecast"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "request_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Request Fingerprint",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "proposal_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Fingerprint"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "demo": {
+          "default": false,
+          "title": "Demo",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MaterialCheck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EvidenceItem"
+              },
+              {
+                "$ref": "#/$defs/EngineeringEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "numeric_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Numeric Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "operation",
+        "provider_version",
+        "input_fingerprint",
+        "request_fingerprint",
+        "as_of",
+        "status"
+      ],
+      "title": "Result[MaterialCheck]",
+      "type": "object"
+    },
+    "Result_RuleSnapshot_": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "initialize_rules",
+            "check_material_feasibility",
+            "assess_conductor",
+            "calculate_hours",
+            "calculate_guardrails",
+            "calculate_schedule",
+            "validate_forecast"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "request_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Request Fingerprint",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "proposal_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Fingerprint"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "demo": {
+          "default": false,
+          "title": "Demo",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RuleSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EvidenceItem"
+              },
+              {
+                "$ref": "#/$defs/EngineeringEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "numeric_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Numeric Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "operation",
+        "provider_version",
+        "input_fingerprint",
+        "request_fingerprint",
+        "as_of",
+        "status"
+      ],
+      "title": "Result[RuleSnapshot]",
+      "type": "object"
+    },
+    "Result_Schedule_": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "initialize_rules",
+            "check_material_feasibility",
+            "assess_conductor",
+            "calculate_hours",
+            "calculate_guardrails",
+            "calculate_schedule",
+            "validate_forecast"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "request_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Request Fingerprint",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "proposal_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Fingerprint"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "demo": {
+          "default": false,
+          "title": "Demo",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Schedule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EvidenceItem"
+              },
+              {
+                "$ref": "#/$defs/EngineeringEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "numeric_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Numeric Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "operation",
+        "provider_version",
+        "input_fingerprint",
+        "request_fingerprint",
+        "as_of",
+        "status"
+      ],
+      "title": "Result[Schedule]",
+      "type": "object"
+    },
+    "Result_Verdict_": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "initialize_rules",
+            "check_material_feasibility",
+            "assess_conductor",
+            "calculate_hours",
+            "calculate_guardrails",
+            "calculate_schedule",
+            "validate_forecast"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "request_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Request Fingerprint",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rule_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Version"
+        },
+        "proposal_fingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proposal Fingerprint"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "demo": {
+          "default": false,
+          "title": "Demo",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EvidenceItem"
+              },
+              {
+                "$ref": "#/$defs/EngineeringEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "calculations": {
+          "items": {
+            "$ref": "#/$defs/Calculation"
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "numeric_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Numeric Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "operation",
+        "provider_version",
+        "input_fingerprint",
+        "request_fingerprint",
+        "as_of",
+        "status"
+      ],
+      "title": "Result[Verdict]",
+      "type": "object"
+    },
+    "RuleRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project": {
+          "$ref": "#/$defs/EngineeringProject"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "as_of"
+      ],
+      "title": "RuleRequest",
+      "type": "object"
+    },
+    "RuleSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "policy_id": {
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
+        },
+        "calendar": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calendar"
+        },
+        "lead_table_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lead Table Version"
+        },
+        "rates_per_location": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Rates Per Location",
+          "type": "object"
+        },
+        "design_offsets_weeks": {
+          "additionalProperties": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": "Design Offsets Weeks",
+          "type": "object"
+        },
+        "design_anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Design Anchor"
+        },
+        "internal_reserve_days": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Internal Reserve Days"
+        },
+        "material_advance_days": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Material Advance Days"
+        },
+        "severities": {
+          "additionalProperties": {
+            "enum": [
+              "blocker",
+              "warning",
+              "info"
+            ],
+            "type": "string"
+          },
+          "title": "Severities",
+          "type": "object"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "unresolved": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unresolved",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy_id",
+        "version",
+        "source",
+        "scope"
+      ],
+      "title": "RuleSnapshot",
+      "type": "object"
+    },
+    "Schedule": {
+      "additionalProperties": false,
+      "properties": {
+        "kickoff": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kickoff"
+        },
+        "tasks": {
+          "items": {
+            "$ref": "#/$defs/ScheduledTask"
+          },
+          "title": "Tasks",
+          "type": "array"
+        },
+        "milestones": {
+          "additionalProperties": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": "Milestones",
+          "type": "object"
+        },
+        "phase_hours": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Phase Hours",
+          "type": "object"
+        },
+        "capacity_hours_per_week": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Capacity Hours Per Week",
+          "type": "object"
+        },
+        "staffing_basis": {
+          "default": "unknown",
+          "enum": [
+            "confirmed",
+            "proposed",
+            "unknown"
+          ],
+          "title": "Staffing Basis",
+          "type": "string"
+        },
+        "critical_drivers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Critical Drivers",
+          "type": "array"
+        },
+        "order_prerequisite": {
+          "default": "unknown",
+          "enum": [
+            "feasible",
+            "infeasible",
+            "unknown"
+          ],
+          "title": "Order Prerequisite",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tasks"
+      ],
+      "title": "Schedule",
+      "type": "object"
+    },
+    "ScheduleRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project": {
+          "$ref": "#/$defs/EngineeringProject"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rules": {
+          "$ref": "#/$defs/Result_RuleSnapshot_"
+        },
+        "hours": {
+          "$ref": "#/$defs/Result_EngineeringHours_"
+        },
+        "guardrails": {
+          "$ref": "#/$defs/Result_Guardrails_"
+        },
+        "materials": {
+          "$ref": "#/$defs/Result_MaterialCheck_"
+        },
+        "conductor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Result_ConductorAssessment_"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "proposal": {
+          "$ref": "#/$defs/PlanningProposal"
+        }
+      },
+      "required": [
+        "project",
+        "as_of",
+        "rules",
+        "hours",
+        "guardrails",
+        "materials",
+        "proposal"
+      ],
+      "title": "ScheduleRequest",
+      "type": "object"
+    },
+    "ScheduledTask": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "finish": {
+          "format": "date",
+          "title": "Finish",
+          "type": "string"
+        },
+        "workdays": {
+          "minimum": 0,
+          "title": "Workdays",
+          "type": "number"
+        },
+        "slack_workdays": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slack Workdays"
+        }
+      },
+      "required": [
+        "task_id",
+        "start",
+        "finish",
+        "workdays"
+      ],
+      "title": "ScheduledTask",
+      "type": "object"
+    },
+    "StaffResource": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "fraction_fte": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Fraction Fte",
+          "type": "number"
+        },
+        "available_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available From"
+        },
+        "available_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available Until"
+        },
+        "independent_qc": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Independent Qc"
+        },
+        "parallel_work_allowed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parallel Work Allowed"
+        }
+      },
+      "required": [
+        "role",
+        "count",
+        "fraction_fte"
+      ],
+      "title": "StaffResource",
+      "type": "object"
+    },
+    "ValidationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project": {
+          "$ref": "#/$defs/EngineeringProject"
+        },
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "rules": {
+          "$ref": "#/$defs/Result_RuleSnapshot_"
+        },
+        "hours": {
+          "$ref": "#/$defs/Result_EngineeringHours_"
+        },
+        "guardrails": {
+          "$ref": "#/$defs/Result_Guardrails_"
+        },
+        "materials": {
+          "$ref": "#/$defs/Result_MaterialCheck_"
+        },
+        "conductor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Result_ConductorAssessment_"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "proposal": {
+          "$ref": "#/$defs/PlanningProposal"
+        },
+        "schedule": {
+          "$ref": "#/$defs/Result_Schedule_"
+        }
+      },
+      "required": [
+        "project",
+        "as_of",
+        "rules",
+        "hours",
+        "guardrails",
+        "materials",
+        "proposal",
+        "schedule"
+      ],
+      "title": "ValidationRequest",
+      "type": "object"
+    },
+    "Verdict": {
+      "additionalProperties": false,
+      "properties": {
+        "feasibility": {
+          "enum": [
+            "feasible",
+            "infeasible",
+            "unknown"
+          ],
+          "title": "Feasibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "feasibility"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    }
+  },
+  "title": "Group 2 segmented responses",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "initialize_rules": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Result_RuleSnapshot_"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "initialize_rules"
+            }
+          }
+        }
+      ]
+    },
+    "check_material_feasibility": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Result_MaterialCheck_"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "check_material_feasibility"
+            }
+          }
+        }
+      ]
+    },
+    "assess_conductor": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Result_ConductorAssessment_"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "assess_conductor"
+            }
+          }
+        }
+      ]
+    },
+    "calculate_hours": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Result_EngineeringHours_"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "calculate_hours"
+            }
+          }
+        }
+      ]
+    },
+    "calculate_guardrails": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Result_Guardrails_"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "calculate_guardrails"
+            }
+          }
+        }
+      ]
+    },
+    "calculate_schedule": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Result_Schedule_"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "calculate_schedule"
+            }
+          }
+        }
+      ]
+    },
+    "validate_forecast": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Result_Verdict_"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "validate_forecast"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "x-request-schemas": {
+    "initialize_rules": {
+      "$ref": "#/$defs/RuleRequest"
+    },
+    "check_material_feasibility": {
+      "$ref": "#/$defs/EngineeringRequest"
+    },
+    "assess_conductor": {
+      "$ref": "#/$defs/EngineeringRequest"
+    },
+    "calculate_hours": {
+      "$ref": "#/$defs/EngineeringRequest"
+    },
+    "calculate_guardrails": {
+      "$ref": "#/$defs/EngineeringRequest"
+    },
+    "calculate_schedule": {
+      "$ref": "#/$defs/ScheduleRequest"
+    },
+    "validate_forecast": {
+      "$ref": "#/$defs/ValidationRequest"
+    }
+  }
+}

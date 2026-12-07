@@ -1,0 +1,10 @@
+{
+  "schema_version": "2.0",
+  "input_fingerprint": "c910154cac048f252e4678014b6c16cf0d8177bfaa303314873080c110dcc852",
+  "provider_version": "group1-contract-example",
+  "as_of": "2026-12-06",
+  "status": "unavailable",
+  "limitations": [
+    "Historical retrieval provider is unavailable. No search results are available."
+  ]
+}

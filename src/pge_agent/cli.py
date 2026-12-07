@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 
 from . import models
+from .contracts.group1 import HistoricalContextV2
+from .contracts.group2 import OPERATIONS, contract_schema
 from .adapters import FixtureForecaster, FixtureRetriever, JsonForecaster, JsonRetriever
 from .demo import scenario
 from .intake import DocumentParser, FactExtractor, apply_fact, autofill_candidates
@@ -25,14 +27,40 @@ def main():
     run.add_argument("--history")
     run.add_argument("--forecast")
     run.add_argument("--output", default=".local/exports")
+    engineering = sub.add_parser("engineering", help="Exercise one segmented Group 2 operation")
+    engineering.add_argument("operation", choices=OPERATIONS)
+    engineering.add_argument("--request", required=True, help="Typed request JSON file")
+    engineering.add_argument("--responses", help="Replay an operation-keyed response bundle")
+    engineering.add_argument("--demo", nargs="?", const="clear", choices=["clear", "blocked", "missing_reservation"],
+                             help="Enable demo data; without a response bundle use this synthetic scenario")
     sub.add_parser("schemas")
     args = parser.parse_args()
     if args.command == "schemas":
         output = Path("docs/schemas")
         output.mkdir(parents=True, exist_ok=True)
-        for name in ("ProjectRecord","EvidenceItem","InputIssue","HistoricalContext","ForecastResult","AssessmentRun"):
-            (output / f"{name}.json").write_text(json.dumps(getattr(models,name).model_json_schema(),indent=2))
+        for record in (models.ProjectRecord, models.EvidenceItem, models.InputIssue, models.HistoricalContext,
+                       HistoricalContextV2, models.ForecastResult, models.AssessmentRun):
+            (output / f"{record.__name__}.json").write_text(json.dumps(record.model_json_schema(), indent=2))
+        (output / "Group2Operations.json").write_text(json.dumps(contract_schema(), indent=2))
         print(output)
+        return
+    if args.command == "engineering":
+        from .providers.demo.group2 import DemoEngineeringProvider
+        from .providers.group2 import ComponentError, EngineeringClient, JsonEngineeringProvider, installed_engineering
+        try:
+            if args.responses:
+                provider = JsonEngineeringProvider(Path(args.responses).read_text(encoding="utf-8"))
+                client = EngineeringClient(provider, allow_demo=bool(args.demo))
+            elif args.demo:
+                client = EngineeringClient(DemoEngineeringProvider(args.demo), allow_demo=True)
+            else:
+                client = installed_engineering()
+            request = json.loads(Path(args.request).read_text(encoding="utf-8"))
+            print(client.call(args.operation, request).model_dump_json(indent=2))
+        except ComponentError as exc:
+            parser.exit(1, f"{exc.kind}: {exc}\n")
+        except (ValueError, OSError) as exc:
+            parser.exit(1, f"{exc}\n")
         return
     store = RunStore()
     if args.command == "demo":
