@@ -19,17 +19,23 @@ streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 
 For the exact dependency versions used during validation, install `requirements-tested.txt` before the editable package. This snapshot is tested on macOS/Python 3.13, not a guarantee of compatibility with every platform.
 
-1. Upload [the synthetic North Valley AA](examples/north-valley-synthetic-aa.pdf) in **Intake** and select **Read uploaded PDF**. In **Review inputs**, use **Autofill** and inspect the source suggestions. This PDF includes three illustrative historical comparisons.
-2. Generate a first report. The 42 affected locations yield 504 provisional engineering hours. The separate circuit count of 110 is contextual. Construction-based dates appear once an engineer confirms the current construction start.
-3. In **Review inputs**, enter `2027-11-18` as the confirmed construction date and choose **Standard** complexity. To test procurement, enter `[{"name":"FRP poles","lead_weeks":10,"planned_order":"2027-01-01"}]` in the materials field. Save inputs and generate again.
-4. Change the lead time to 30 weeks and regenerate. The new revision flags a delivery past the April 22 site target. The design dates stay fixed. **Revisions** shows the changes alongside the previous run.
-5. Open the formatted report or editable PDF. Download the report and assessment JSON from **Generate report**. Use **Open saved run** in the sidebar to resume later.
+1. In **Forecast session**, upload the [synthetic North Valley AA](examples/north-valley-synthetic-aa.pdf) and start a session.
+2. Confirm the construction date and **42 affected locations**. The **110 circuit structures** are displayed separately. The December pilot estimates **504 provisional hours**.
+3. Review the available engineering results, historical evidence, risks, and saved draft. Enter a confirmed **Transmission and distribution** work type and submit changes to compare the new **672-hour** draft against the previous revision.
+4. Save the displayed session ID. **Reopen forecast session** restores the current confirmation, blocker, or draft after restart. Use **Saved reports and revision changes** to retrieve earlier artifacts.
+5. Configure a local Chrome or Chromium for PDF rendering with `python -m playwright install chromium` if Chrome is unavailable. HTML and JSON drafts are available independently of the browser.
 
-Review status records a local engineer review; it is not authentication, formal approval, or publication. Validation errors and unresolved input conflicts block marking a run reviewed. A reviewed demonstration remains a demonstration.
+The local December adapter supplies partial engineering results. A live feasible acceptance requires Group 2's complete calculation and validation, including material and conductor disposition. Local acceptance records the reviewer and exact PDF hash. The **Legacy** tabs preserve existing saved reports.
+
+The planner uses an offline proposal by default. Optional model settings are listed in [.env.example](.env.example). Export those variables into the process environment only when an approved endpoint and key are available.
 
 ## Command-line examples
 
 ```sh
+pge-agent session start --aa examples/north-valley-synthetic-aa.pdf
+pge-agent session inspect SESSION_UUID
+pge-agent session resume SESSION_UUID --submission /path/to/submission.json
+pge-agent session export SESSION_UUID --revision 2 --format pdf > report.pdf
 pge-agent demo --scenario complete
 pge-agent demo --scenario missing
 pge-agent demo --scenario conflict
@@ -44,12 +50,12 @@ Results and the SQLite database are stored under `.local/` (override with `PGE_A
 ## Ownership and integration
 
 - **Group 1:** similar historical projects, associated hours, selection rationale, and source evidence.
-- **Group 2:** engineering-hour forecasts, milestone dates, material deadlines, risks, and rule/calculation basis.
-- **Group 3:** intake, source tracking, component coordination, validation, reporting, and revision history.
+- **Group 2** owns engineering estimates, guardrails, material and conductor checks, capacity scheduling, and deterministic validation.
+- **Group 3** owns AA intake, plan proposals, engineer review, report assembly, and revision history.
 
 See [integration contracts](docs/integration.md), [architecture](docs/architecture.md), and the JSON Schemas in `docs/schemas/`. The UI exports the reviewed project record and displays its fingerprint. An adapter response must match that fingerprint, preventing stale results from being treated as current.
 
-The older sidebar demonstrations use fixed response pairs. The North Valley PDF walkthrough above uses the live calculation path and recalculates when a reviewer changes an input. For all other PDFs, historical comparisons come from an installed Group 1 provider or a matching JSON upload.
+The older sidebar demonstrations use fixed response pairs. The North Valley session uses synthetic historical observations and the installed engineering adapter. Live sessions use the registered Group 1 retriever. The legacy path also accepts matching historical JSON.
 
 ## Report reference
 

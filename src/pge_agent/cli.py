@@ -1,5 +1,7 @@
 import argparse
 import json
+import sys
+from datetime import date
 from pathlib import Path
 
 from . import models
@@ -12,6 +14,65 @@ from .models import ProjectRecord
 from .reporting import render_report
 from .storage import RunStore
 from .workflow import generate
+
+
+def add_session_commands(commands):
+    command = commands.add_parser("session", help="Start, reopen, or resume a durable forecast")
+    steps = command.add_subparsers(dest="session_command", required=True)
+    start = steps.add_parser("start")
+    source = start.add_mutually_exclusive_group(required=True)
+    source.add_argument("--aa", type=Path)
+    source.add_argument("--project", type=Path)
+    start.add_argument("--as-of", type=date.fromisoformat)
+    steps.add_parser("inspect").add_argument("session_id")
+    steps.add_parser("recover").add_argument("session_id")
+    resume = steps.add_parser("resume")
+    resume.add_argument("session_id")
+    resume.add_argument("--submission", type=Path, required=True)
+    amend = steps.add_parser("amend")
+    amend.add_argument("session_id")
+    amend.add_argument("--submission", type=Path, required=True)
+    export = steps.add_parser("export")
+    export.add_argument("session_id")
+    export.add_argument("--revision", type=int, required=True)
+    export.add_argument("--format", choices=["pdf", "html", "json"], required=True)
+
+
+def session_command(args):
+    from .contracts.group2 import EngineeringProject
+    from .orchestration.sessions import SessionStore
+    from .orchestration.state import BlockerSubmission, ConfirmationSubmission, ReviewSubmission
+
+    store = SessionStore()
+    step = args.session_command
+    if step == "start":
+        as_of = args.as_of or date.today()
+        if args.aa:
+            view = store.start_aa(args.aa.read_bytes(), args.aa.name, as_of=as_of)
+        else:
+            project = EngineeringProject.model_validate_json(args.project.read_bytes())
+            view = store.start(project, as_of=as_of)
+    elif step == "inspect":
+        view = store.inspect(args.session_id)
+    elif step == "recover":
+        view = store.recover(args.session_id)
+    elif step == "amend":
+        view = store.amend(args.session_id, ReviewSubmission.model_validate_json(args.submission.read_bytes()))
+    elif step == "resume":
+        interrupted = store.inspect(args.session_id).interrupt
+        if interrupted is None:
+            raise ValueError("The session has no active engineer form.")
+        submission_type = {
+            "initial_confirmation": ConfirmationSubmission,
+            "engineering_blocker": BlockerSubmission,
+            "draft_review": ReviewSubmission,
+        }[interrupted.kind]
+        submission = submission_type.model_validate_json(args.submission.read_bytes())
+        view = store.resume(args.session_id, submission)
+    else:
+        sys.stdout.buffer.write(store.artifact(args.session_id, args.revision, args.format))
+        return
+    print(view.model_dump_json(indent=2))
 
 
 def main():
@@ -34,7 +95,14 @@ def main():
     engineering.add_argument("--demo", nargs="?", const="clear", choices=["clear", "blocked", "missing_reservation"],
                              help="Enable demo data; without a response bundle use this synthetic scenario")
     sub.add_parser("schemas")
+    add_session_commands(sub)
     args = parser.parse_args()
+    if args.command == "session":
+        try:
+            session_command(args)
+        except (ValueError, OSError, KeyError) as exc:
+            parser.exit(1, f"{exc}\n")
+        return
     if args.command == "schemas":
         output = Path("docs/schemas")
         output.mkdir(parents=True, exist_ok=True)

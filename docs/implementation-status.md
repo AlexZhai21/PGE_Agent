@@ -1,13 +1,14 @@
 # Group 3 implementation report
 
-**Updated December 6, 2026. Three of 12 deliverables complete.** Both team boundaries are implemented. The existing pilot consumes Group 1 history, and the seven Group 2 operations can be exercised through Python or the CLI. Durable sessions and guarded resume are next.
+**Updated December 6, 2026. Group 3's local session workflow is implemented through draft acceptance and amendment.** The pilot runs without a model key. The production Group 1 retriever and Group 2's complete engineering provider are still needed for live acceptance.
 
 ## Current system
 
-- Streamlit and the CLI use the synchronous `pge_agent.workflow.generate` flow. An engineer can extract cited AA facts, review inputs, generate a report, and save a child revision in SQLite. Reforecasting currently requires the engineer to generate again after editing.
-- Group 1 history can arrive through a registered provider or JSON import in either contract version. Version 2 preserves the dataset, sources, labor scope, phase mix, and observed durations. The repository contains no production historical retriever. The integrated Group 2 December pilot calculates supported engineering hours, design targets, and material timing.
-- The segmented Group 2 client checks provider responses against the exact project, request, as-of date, pinned rules, and planning proposal. The local adapter exposes four operations. Scripted demo cases exercise all seven. Streamlit continues to use the synchronous forecast until the graph cutover.
-- The planned backend will add value-bound confirmation of construction start and affected locations, durable pauses at blockers, model-assisted proposal and repair, and the engineer edit → reforecast → review loop. Those capabilities are pending.
+- Streamlit and the CLI share a 21-node LangGraph workflow with durable SQLite confirmation, blocker, and draft review pauses. It retains inputs, rule versions, prior drafts, review events and accepted PDF hashes across restarts.
+- Group 1 retrieval uses the reviewed project and typed history boundary. The synthetic North Valley AA exercises historical comparisons. The December Group 2 pilot supplies current hours, partial guardrails and partial material timing.
+- The offline planner builds a task proposal and passes it to Group 2 for schedule calculation and validation when supported. An optional model adapter uses the same typed boundary. The live pilot generates a partial draft because full material, conductor, capacity and validation coverage is still pending.
+- Changes to a draft or an amendment create a child revision and refresh engineering results. Earlier report artifacts and acceptances remain available. The original synchronous report workflow remains accessible under Legacy.
+
 
 ## Deliverable tracker
 
@@ -16,15 +17,15 @@
 | 1 | Reproducible installation and regression baseline | Complete · December 6, 2026 |
 | 2 | Group 1 historical retrieval contract and sample responses | Complete · December 6, 2026 |
 | 3 | Group 2 engineering contracts, adapters, and capability checks | Complete · December 6, 2026 |
-| 4 | Session state, SQLite checkpoints, and guarded resume | Pending |
-| 5 | AA intake and mandatory engineer confirmation (N01–N03) | Pending |
-| 6 | Rule snapshot, material and conductor checks, blocker form (N04–N07) | Pending |
-| 7 | Historical evidence, hours, guardrails, and context assembly (N08–N11) | Pending |
-| 8 | Planning, schedule calculation, validation, and repair (N12–N14) | Pending |
-| 9 | Risks, optional reliability, saved draft, and review pause (N15–N18) | Pending |
-| 10 | Engineer edits, recalculation, and return to review (N18–N20) | Pending |
-| 11 | Exact-revision acceptance, history, and UI/CLI cutover (N21) | Pending |
-| 12 | Installed-app verification, end-to-end acceptance, and team handoff | Pending |
+| 4 | Session state, SQLite checkpoints, and guarded resume | Implemented locally |
+| 5 | AA intake and mandatory engineer confirmation (N01–N03) | Implemented locally |
+| 6 | Rule snapshot, material and conductor checks, blocker form (N04–N07) | Implemented locally · external coverage pending |
+| 7 | Historical evidence, hours, guardrails, and context assembly (N08–N11) | Implemented locally |
+| 8 | Planning, schedule calculation, validation, and repair (N12–N14) | Implemented locally · external coverage pending |
+| 9 | Risks, optional reliability, saved draft, and review pause (N15–N18) | Implemented locally · external coverage pending |
+| 10 | Engineer edits, recalculation, and return to review (N18–N20) | Implemented locally |
+| 11 | Exact-revision acceptance, history, and UI/CLI cutover (N21) | Implemented locally · external coverage pending |
+| 12 | Installed-app verification, end-to-end acceptance, and team handoff | Implemented locally · external coverage pending |
 
 ## Completion log
 
@@ -70,3 +71,24 @@ For the clean-install cross-check, create a fresh virtual environment, install `
 **Pilot coverage.** The December adapter supplies its supported rule snapshot and hours, partial guardrails, and material timing. A planned late receipt produces a warning and physical feasibility stays unknown. The real conductor assessment, capacity schedule, final engineering validation, and current supplier commitments still depend on Group 2. Legacy forecast JSON remains on its existing path.
 
 **Verified.** All 57 application and contract tests passed, including 20 new Group 2 cases. All 33 standalone Group 2 checks passed. A separate package installation exercised the CLI against the local December adapter, JSON replay, and explicit demo mode. The published response bundle passed JSON Schema validation and the workspace dependency check passed.
+
+
+### 4–5. Durable session and AA confirmation · December 6, 2026
+
+Added guarded session start, inspect, resume and recovery. A subprocess pause reopens with the same interrupt. Tests reject stale revisions, duplicate submissions and concurrent resumes. North Valley extracts 42 affected locations and 110 circuit structures separately. A synthetic substation AA exercises the scope diagnostic. Morro Bay was unavailable in this checkout.
+
+### 6–7. Engineering gates and historical context · December 6, 2026
+
+Pinned the engineering snapshot and as-of date. A targeted material blocker pauses before historical retrieval or planning. The test provider clears the reservation on a child revision and rechecks materials. Group 1's historical labor scope is retained independently of Group 2's baseline. Unavailable Group 1 results leave the baseline intact. The conductor call and result binding are implemented. Workbook parity needs a Group 2 adapter and a shareable workbook.
+
+### 8–9. Planning, validation and report drafts · December 6, 2026
+
+Added the offline proposal, optional OpenAI-compatible adapter, and a maximum of two repair attempts. Endpoint tests simulate valid output, invalid evidence, malformed output and timeouts. Findings, limitations and supported calculations feed the draft. Reliability remains unavailable while ICE inputs and an approved provider are pending. Reports are stored as content-addressed HTML, JSON, and PDF when local Chromium is available.
+
+### 10–11. Engineer review and acceptance · December 6, 2026
+
+The Streamlit and CLI forms show revisions and submit an audited batch through the same backend. Reforecasting keeps unchanged confirmations and earlier artifacts. The synthetic full-provider test verifies 504 to 672 hours, blocker resolution, persistence of a manual risk, rejection of the earlier PDF hash, exact acceptance, and an amendment that leaves the accepted bytes intact. Missing mandatory Group 2 capabilities prevent live acceptance.
+
+### 12. Local verification and integration handoff · December 6, 2026
+
+All 21 node IDs are registered. The application suite passed 72 tests and the standalone Group 2 suite passed 33 checks on macOS with Python 3.11.9. The North Valley walkthrough ran without a model key, revised 504 to 672 hours through the local December adapter, and produced a seven-page draft PDF. The synthetic full-provider acceptance test also ran with actual Chromium-rendered PDFs. [Architecture](architecture.md) · [Provider handoff](integration.md)

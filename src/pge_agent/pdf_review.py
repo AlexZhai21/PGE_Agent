@@ -42,8 +42,7 @@ def revised_report(parent, edits):
         review_status="draft", reviewer=None, reviewed_at=None))
 
 
-def pdf_preview(run):
-    fields = editable_fields(run) | run.report_edits
+def render_pdf(run, *, editor_links=False):
     with sync_playwright() as pw:
         try:
             browser = pw.chromium.launch(channel="chrome")
@@ -51,10 +50,16 @@ def pdf_preview(run):
             browser = pw.chromium.launch()
         try:
             page = browser.new_page()
-            page.set_content(render_report(run, editor_links=True))
+            page.set_content(render_report(run, editor_links=editor_links))
             raw = page.pdf(prefer_css_page_size=True, print_background=True)
         finally:
             browser.close()
+    return raw
+
+
+def pdf_preview(run):
+    fields = editable_fields(run) | run.report_edits
+    raw = render_pdf(run, editor_links=True)
     pages = []
     with pymupdf.open(stream=raw, filetype="pdf") as doc:
         for page in doc:

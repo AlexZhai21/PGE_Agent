@@ -1,0 +1,1 @@
+Revise the proposal using only the supplied repairable Group 2 findings and reviewed context. Preserve engineer-entered commitments and staffing. Return a JSON object matching PlanningProposal. Do not change the project's inputs or override a deterministic engineering restriction.

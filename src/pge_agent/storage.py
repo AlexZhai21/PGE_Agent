@@ -3,8 +3,25 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from .models import AssessmentRun
+
+
+def save_content(folder: Path, data: bytes, extension: str) -> Path:
+    digest = hashlib.sha256(data).hexdigest()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{digest}.{extension}"
+    if not path.exists():
+        with NamedTemporaryFile(dir=folder, delete=False) as handle:
+            temporary = Path(handle.name)
+            try:
+                handle.write(data)
+                handle.close()
+                temporary.replace(path)
+            finally:
+                temporary.unlink(missing_ok=True)
+    return path
 
 
 class RunStore:
@@ -19,13 +36,7 @@ class RunStore:
         return sqlite3.connect(self.db)
 
     def save_document(self, data):
-        digest = hashlib.sha256(data).hexdigest()
-        folder = self.root / "documents"
-        folder.mkdir(exist_ok=True)
-        path = folder / f"{digest}.pdf"
-        if not path.exists():
-            path.write_bytes(data)
-        return path
+        return save_content(self.root / "documents", data, "pdf")
 
     def save(self, run: AssessmentRun):
         with self.connect() as con:

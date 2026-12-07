@@ -9,6 +9,7 @@ from pge_agent.adapters import (FixtureForecaster, FixtureRetriever, JsonForecas
 from pge_agent.demo import NORTH_VALLEY_DEMO_SHA, STAKEHOLDERS, scenario
 from pge_agent.intake import DocumentParser, FactExtractor, autofill_candidates, apply_fact, track_corrections
 from pge_agent.models import ProjectRecord, fingerprint
+from pge_agent.orchestration.ui import forecast_session
 from pge_agent.reporting import render_report
 from pge_agent.storage import RunStore
 from pge_agent.workflow import compare_runs, generate
@@ -62,8 +63,8 @@ with st.sidebar:
 if st.session_state.demo_name:
     st.warning("Synthetic demonstration mode. Example numbers and dates are not PG&E estimates. Editing the example invalidates its static fixture results.")
 
-tabs = st.tabs(["1 · Intake","2 · Review inputs","3 · Generate report","4 · Revisions"])
-with tabs[0]:
+tabs = st.tabs(["Forecast session","Legacy intake","Legacy input review","Legacy report","Legacy revisions"])
+with tabs[1]:
     st.subheader("Authorization document")
     uploaded = st.file_uploader("Optional AA PDF (up to 20 MB / 100 pages)",type=["pdf"], key=f"pdf-{st.session_state.editor_version}")
     if st.button("Read uploaded PDF",disabled=uploaded is None):
@@ -90,7 +91,7 @@ with tabs[0]:
                 st.markdown(f"**Page {page.page}**")
                 st.text(page.text or "No extractable text")
 
-with tabs[1]:
+with tabs[2]:
     if st.session_state.pop("inputs_saved", False):
         st.success("Inputs saved. Generate a new report to apply changes.")
     st.subheader("Source suggestions")
@@ -179,7 +180,7 @@ with tabs[1]:
         except (ValueError,ValidationError) as exc:
             st.error(f"Could not save inputs: {exc}")
 
-with tabs[2]:
+with tabs[3]:
     with st.expander("Integration settings"):
         mode=st.radio("Results source",["Default / demonstration adapters","Group 1 and 2 JSON responses"],horizontal=True)
         history_upload=forecast_upload=None
@@ -256,7 +257,7 @@ with tabs[2]:
             except ValueError as exc:
                 st.error(str(exc))
 
-with tabs[3]:
+with tabs[4]:
     st.subheader("Revision history")
     st.write("Open a saved run from the sidebar, change its inputs, and generate a new report. Each rerun retains its parent revision.")
     if st.session_state.current:
@@ -268,3 +269,9 @@ with tabs[3]:
             st.dataframe([{**c,"before":json.dumps(c['before']),"after":json.dumps(c['after'])} for c in changes],hide_index=True) if changes else st.info("No input or result changes.")
         else:
             st.info("This is the first revision.")
+
+
+
+with tabs[0]:
+    forecast_session(store, st.session_state.project, st.session_state.documents,
+                     st.session_state.evidence, bool(st.session_state.demo_name))

@@ -29,7 +29,7 @@ group1 = "your_package.provider:create_retriever"
 | Field | Meaning |
 |---|---|
 | Identity and coverage | Supply `schema_version: "2.0"`, input fingerprint, provider version, as-of date, and status. For a completed or partial search, identify the dataset version, selection method, and known coverage dates. |
-| Comparables | Return zero to three unique projects with selection rationale, matched features, labor scope, basis, and evidence IDs. Use `hours` for the declared scope. Separate design hours, observed QC hours, QC ranges, and productivity per affected location. |
+| Comparables | Return zero to three unique projects with selection rationale, matched features, optional `similarity` from 0 to 1, labor scope, basis, and evidence IDs. Use `hours` for the declared scope. Separate design hours, observed QC hours, QC ranges, and productivity per affected location. |
 | Time and phases | Observed elapsed workdays require start and finish dates. Optional non-cumulative phase shares identify labor scope, activity-code mapping, sample size, order type, and completeness. Complete shares sum to one within rounding tolerance. A QC-only distribution describes only the QC budget. |
 | Statistics | Productivity uses hours per affected location. Duration uses elapsed workdays. Both carry sample size, scope, order type, method, evidence, and low/median/high values. Providers may omit unsupported statistics. |
 | Evidence | Each observation references evidence supplied in the same v2 response. Use unique IDs, a source locator such as dataset/record ID, a description, and origin `historical` or `synthetic`. The saved assessment retains the locator and original observations. |
@@ -44,9 +44,16 @@ pge-agent run --project examples/manual-project.json --history examples/group1/a
 python -m pytest -q tests/contracts/test_group1.py
 ```
 
+### How Group 3 uses the evidence
+
+- Start with Group 2's affected-location estimate. The December pilot uses 12 hours per affected location provisionally and 10, 16, or 20 for the three confirmed interface types. The circuit-wide count does not enter that calculation.
+- Compare like-for-like historical observations against this baseline and surface the sample size, evidence, recency, and reasons for similarity. The similarity score describes the retrieval result. The current agent does not treat it as a calibrated probability or apply it as an hours multiplier.
+- Keep engineering, design-only, and QC-only figures separate in the forecast and report. A QC-only history can inform a scoped QC review. It cannot allocate a full engineering estimate across milestones. Only use observed elapsed workdays with both endpoints and a matching work scope.
+- Groups 1 and 2 need to confirm whether productivity-log hours per pole and knowledge-base hours per structure share activity codes, denominator, work type, and accounting scope. The rate remains Group 2's current baseline while this mapping is open.
+
 ## Segmented engineering provider (Group 2)
 
-Group 2 owns the rules, supplier data, conductor evaluation, schedule calculation, and engineering verdict. Group 3 supplies the reviewed inputs and checks the identity, shape, and calculation references of every response. The proposed segmented contract is version 2.0. The current Streamlit forecast still uses the legacy interface below. The future graph and the standalone `pge-agent engineering` command use the segmented interface. [Contract](../src/pge_agent/contracts/group2.py) · [Request definitions and response bundle schema](schemas/Group2Operations.json)
+Group 2 owns the rules, supplier data, conductor evaluation, schedule calculation, and engineering verdict. Group 3 supplies the reviewed inputs and checks the identity, shape, and calculation references of every response. The proposed segmented contract is version 2.0. The durable Streamlit and CLI sessions use the segmented interface. Earlier Streamlit reports and the legacy `pge-agent run` command use the interface below. [Contract](../src/pge_agent/contracts/group2.py) · [Request definitions and response bundle schema](schemas/Group2Operations.json)
 
 | Method | Input | Output and local December coverage |
 |---|---|---|
@@ -115,3 +122,12 @@ The synthetic examples in `examples/` provide a complete response pair. The CLI 
 `ForecastResult` fields cover the mockup's schedule calculator, phase table, engineering hours, resources, materials, permits, risks, roadblocks, and next steps. Project fields supply the snapshot. `Assessment` supplies the summary and limitations. Missing sections remain visible as unavailable. The report appends source and calculation detail inside Assumptions & Caveats rather than hiding unsupported outputs.
 
 Future model-generated summaries require additional semantic/claim validation. The current template writer uses only supplied totals and reference-backed statements.
+
+
+## Real-provider integration still needed
+
+1. **Group 1** supplies a redacted request/response pair or the registered retriever. Document ranking methodology, hours scope, recent productivity, and sample size. Confirm the work-code and denominator mapping with Group 2.
+2. **Group 2** supplies the conductor screen and candidate outputs for the template and filled example, plus a matching validation response for a feasible plan and a hard blocker. Share the applicable material policy and any supplier assumptions.
+3. **Group 3** tests those payloads through one AA-to-review session and reruns the same schedule after a revision. The checked rule snapshot is pinned by value. On a child revision, the provider must return the same policy snapshot in an envelope bound to the revised project. A changed policy stops the run with a diagnostic.
+
+The pilot's 30-week material site target and the six-week internal design reserve have separate roles. The current December adapter applies its documented rules. The provider owners should resolve the earlier six-calendar-month discussion, approved IFC policy, and exact milestone task IDs before the live run.
