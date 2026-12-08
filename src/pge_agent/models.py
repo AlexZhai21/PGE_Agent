@@ -2,14 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date, datetime, timezone
+from datetime import date
 from typing import Literal
-from uuid import uuid4
 
 from pydantic import Field
 
-from .contracts.common import EvidenceItem, Record
-from .contracts.group1 import Comparable, HistoricalContext, HistoricalEvidence, HistoryResponse
+from .contracts.common import EvidenceItem as EvidenceItem, Record
 
 
 class MaterialInput(Record):
@@ -21,7 +19,7 @@ class MaterialInput(Record):
 
 
 class AAPassage(Record):
-    section: Literal["Full project scope", "Submitted milestones", "Procurement"]
+    section: Literal["Full project scope", "Submitted milestones", "Procurement", "Design timing constraint"]
     text: str
     evidence_id: str
 
@@ -104,140 +102,3 @@ class ParsedDocument(Record):
     sha256: str
     pages: list[DocumentPage]
     warnings: list[str] = Field(default_factory=list)
-
-
-class InputIssue(Record):
-    field: str
-    kind: Literal["missing", "conflict", "unsupported", "warning"]
-    question: str
-    owner: str
-    affected_output: str
-
-
-class Calculation(Record):
-    calculation_id: str
-    description: str
-    value: float | str
-    unit: str
-    evidence_ids: list[str] = Field(default_factory=list)
-
-
-class Hours(Record):
-    phases: dict[str, float | None] = Field(default_factory=dict)
-    total: float | None = Field(default=None, ge=0)
-    low: float | None = Field(default=None, ge=0)
-    high: float | None = Field(default=None, ge=0)
-    confidence: str = "Unavailable"
-    notes: str = ""
-
-
-class Milestone(Record):
-    name: str
-    requested: date | None = None
-    internal_target: date | None = None
-    external_forecast: date | None = None
-    status: str = "Unavailable"
-    notes: str = ""
-
-
-class Phase(Record):
-    name: str
-    duration_weeks: float | None = Field(default=None, ge=0)
-    hours: float | None = Field(default=None, ge=0)
-    key_milestones: str = ""
-
-
-class MaterialResult(Record):
-    name: str
-    lead_weeks: float | None = Field(default=None, ge=0)
-    need_by: date | None = None
-    order_by: date | None = None
-    buffered_order_by: date | None = None
-    engineering_action_date: date | None = None
-    critical_path: str = "Unavailable"
-    status: str = "Unavailable"
-    notes: str = ""
-
-
-class Risk(Record):
-    description: str
-    likelihood: str = "Not assessed"
-    impact: str = "Not assessed"
-    mitigation: str = "Needs engineer review"
-    evidence_ids: list[str] = Field(default_factory=list)
-
-
-class Resource(Record):
-    role: str
-    expected_load: str
-    notes: str = ""
-
-
-class Permit(Record):
-    name: str
-    turnaround_weeks: float | None = Field(default=None, ge=0)
-    notes: str = ""
-
-
-class ForecastResult(Record):
-    input_fingerprint: str
-    provider_version: str
-    status: Literal["available", "unavailable", "demo"]
-    rule_version: str = "Unconfirmed"
-    schedule_buffer_days: int | None = Field(default=None, ge=0)
-    recommended_start: date | None = None
-    duration_weeks: float | None = Field(default=None, ge=0)
-    buffered_ifc: date | None = None
-    schedule_status: str = "Unavailable"
-    critical_path_warning: str = "Unavailable"
-    critical_path_drivers: list[str] = Field(default_factory=list)
-    milestones: list[Milestone] = Field(default_factory=list)
-    phases: list[Phase] = Field(default_factory=list)
-    hours: Hours = Field(default_factory=Hours)
-    materials: list[MaterialResult] = Field(default_factory=list)
-    risks: list[Risk] = Field(default_factory=list)
-    resources: list[Resource] = Field(default_factory=list)
-    resource_overview: str = "Unavailable"
-    capacity_concerns: list[str] = Field(default_factory=list)
-    permits: list[Permit] = Field(default_factory=list)
-    permitting_summary: str = "Unavailable"
-    roadblocks: list[str] = Field(default_factory=list)
-    critical_path_summary: str = "Unavailable"
-    next_steps: list[str] = Field(default_factory=list)
-    assumptions: list[str] = Field(default_factory=list)
-    calculations: list[Calculation] = Field(default_factory=list)
-    numeric_refs: dict[str, str] = Field(default_factory=dict)
-    evidence: list[EvidenceItem] = Field(default_factory=list)
-
-
-class Claim(Record):
-    text: str
-    evidence_ids: list[str] = Field(default_factory=list)
-    calculation_ids: list[str] = Field(default_factory=list)
-    assumption: bool = False
-
-
-class Assessment(Record):
-    summary: list[Claim]
-    next_steps: list[str]
-    limitations: list[str]
-
-
-class AssessmentRun(Record):
-    report_edits: dict[str, str] = Field(default_factory=dict)
-    run_id: str = Field(default_factory=lambda: uuid4().hex)
-    parent_run_id: str | None = None
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    review_status: Literal["draft", "reviewed"] = "draft"
-    reviewed_at: datetime | None = None
-    reviewer: str | None = None
-    project: ProjectRecord
-    documents: list[ParsedDocument] = Field(default_factory=list)
-    evidence: list[EvidenceItem | HistoricalEvidence] = Field(default_factory=list)
-    issues: list[InputIssue]
-    history: HistoryResponse
-    forecast: ForecastResult
-    assessment: Assessment
-    validation_errors: list[str]
-    demo: bool = False
-    versions: dict[str, str] = Field(default_factory=dict)

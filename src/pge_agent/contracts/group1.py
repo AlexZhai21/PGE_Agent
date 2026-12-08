@@ -66,7 +66,7 @@ class ComparableV2(Comparable):
     project_id: Text
     rationale: Text
     evidence_ids: EvidenceIds
-    labor_scope: LaborScope
+    labor_scope: LaborScope = "unknown"
     matched_features: list[Text]
     affected_locations: int | None = Field(default=None, ge=0)
     completion_year: int | None = None
@@ -91,9 +91,9 @@ class ComparableV2(Comparable):
 
 class HistoricalStatistic(Record):
     schema_version: Literal["2.0"] = "2.0"
-    labor_scope: LaborScope
+    labor_scope: LaborScope = "unknown"
     order_type: Text
-    sample_size: int = Field(gt=0)
+    sample_size: int | None = Field(default=None, gt=0)
     evidence_ids: EvidenceIds
     low: Nonnegative
     median: Nonnegative

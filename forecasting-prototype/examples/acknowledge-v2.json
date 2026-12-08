@@ -1,7 +1,0 @@
-{
-  "reviewer": "Demonstration project engineer",
-  "reviewed_on": "2026-11-19",
-  "decision": "reviewed",
-  "reason": "Acknowledge the late FRP delivery, submitted start and delivery conflicts, and the resulting crew-window miss before testing an earlier order. All confirmations are illustrative.",
-  "acknowledge_risks": ["calc:delivery_miss:frp", "calc:submitted_milestone_miss:materials_delivered", "calc:submitted_start_unattainable:construction_start", "calc:capacity_or_window:construction"]
-}

@@ -120,6 +120,7 @@
           "type": "string"
         },
         "labor_scope": {
+          "default": "unknown",
           "enum": [
             "design_only",
             "qc_only",
@@ -273,7 +274,6 @@
         "rationale",
         "evidence_ids",
         "basis",
-        "labor_scope",
         "matched_features"
       ],
       "title": "ComparableV2",
@@ -344,6 +344,7 @@
           "type": "string"
         },
         "labor_scope": {
+          "default": "unknown",
           "enum": [
             "design_only",
             "qc_only",
@@ -361,9 +362,17 @@
           "type": "string"
         },
         "sample_size": {
-          "exclusiveMinimum": 0,
-          "title": "Sample Size",
-          "type": "integer"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample Size"
         },
         "evidence_ids": {
           "items": {
@@ -403,9 +412,7 @@
         }
       },
       "required": [
-        "labor_scope",
         "order_type",
-        "sample_size",
         "evidence_ids",
         "low",
         "median",
@@ -663,6 +670,7 @@
           "type": "string"
         },
         "labor_scope": {
+          "default": "unknown",
           "enum": [
             "design_only",
             "qc_only",
@@ -680,9 +688,17 @@
           "type": "string"
         },
         "sample_size": {
-          "exclusiveMinimum": 0,
-          "title": "Sample Size",
-          "type": "integer"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample Size"
         },
         "evidence_ids": {
           "items": {
@@ -722,9 +738,7 @@
         }
       },
       "required": [
-        "labor_scope",
         "order_type",
-        "sample_size",
         "evidence_ids",
         "low",
         "median",

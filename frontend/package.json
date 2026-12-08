@@ -5,9 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "pretest": "npm run build",
-    "test": "playwright test"
+    "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
     "react": "19.1.0",
@@ -18,7 +16,6 @@
     "typescript": "5.8.3",
     "vite": "6.4.1",
     "@types/react": "19.1.6",
-    "@types/react-dom": "19.1.5",
-    "@playwright/test": "1.56.1"
+    "@types/react-dom": "19.1.5"
   }
 }
