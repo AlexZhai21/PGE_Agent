@@ -15,7 +15,7 @@ Responses must set `input_fingerprint` to that identity. It covers the normalize
 
 ## HistoricalContext (Group 1)
 
-Group 1 owns data access, selection, weighting, and statistics. Implement `retrieve(project: ProjectRecord)`. The request is the same reviewed project JSON exported by Streamlit. Use its available scope, affected locations, work type, voltage, line miles, terrain, HFTD tier, and materials. Compute the response identity with `fingerprint(project)` above. Project edits require a fresh response. [Request schema](schemas/ProjectRecord.json) · [Example request](../examples/manual-project.json)
+Group 1 owns data access, selection, weighting, and statistics. Implement `retrieve(project: ProjectRecord)`. The request contains the reviewed project JSON. Use its available scope, affected locations, work type, voltage, line miles, terrain, HFTD tier, and materials. Compute the response identity with `fingerprint(project)` above. Project edits require a fresh response. [Request schema](schemas/ProjectRecord.json) · [Example request](../examples/manual-project.json)
 
 The default workflow discovers a zero-argument provider factory registered under the Python entry-point group `pge_agent.historical_retrievers` with the name `group1`. It calls `factory().retrieve(project)`. With no installed provider, real projects show history as unavailable. The legacy fixture replay CLI also accepts a matching Group 1 JSON file.
 
@@ -53,7 +53,7 @@ python -m pytest -q tests/contracts/test_group1.py
 
 ## Segmented engineering provider (Group 2)
 
-Group 2 owns the rules, supplier data, conductor evaluation, schedule calculation, and engineering verdict. Group 3 supplies the reviewed inputs and checks the identity, shape, and calculation references of every response. The proposed segmented contract is version 2.0. The durable Streamlit and CLI sessions use the segmented interface. Earlier Streamlit reports and the legacy `pge-agent replay` command use the interface below. [Contract](../src/pge_agent/contracts/group2.py) · [Request definitions and response bundle schema](schemas/Group2Operations.json)
+Group 2 owns the rules, supplier data, conductor evaluation, schedule calculation, and engineering verdict. Group 3 supplies the reviewed inputs and checks the identity, shape, and calculation references of every response. The proposed segmented contract is version 2.0. The durable CLI sessions use the segmented interface. Earlier Streamlit reports and the legacy `pge-agent replay` command use the interface below. [Contract](../src/pge_agent/contracts/group2.py) · [Request definitions and response bundle schema](schemas/Group2Operations.json)
 
 | Method | Input | Output and local December coverage |
 |---|---|---|

@@ -8,7 +8,33 @@ See the [Group 3 implementation report](docs/implementation-status.md) for the c
 
 For a Windows walkthrough, per-node completion status, and test commands, see the [workflow report](docs/forecast-workflow.md) and [diagram](docs/forecast-workflow.svg).
 
-## Run locally
+## Launch the engineer workspace
+
+From the repository root, start the React workspace with the same Python environment used for the CLI.
+
+```powershell
+.\.venv\Scripts\python.exe -m pge_agent.web
+```
+
+Open **http://127.0.0.1:8501**. On a fresh checkout, install Python 3.11+, Node.js 22.16+ and npm, then prepare the environment and build the frontend once.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+cd frontend
+npm ci
+npm run build
+cd ..
+.\.venv\Scripts\python.exe -m pge_agent.web
+```
+
+Upload an AA PDF or select **Try North Valley sample** to run the checked-in AA through the real parser. Confirm the start date and 42 affected locations to generate the 504-hour draft. Under **Edit forecast inputs**, select **Transmission and distribution**, confirm the work type, enter your name and reason, and update the forecast. Compare the resulting 672-hour draft with the earlier revision. **Download PDF** retrieves the saved report for the selected revision.
+
+**My Projects** opens the same saved sessions as the CLI, including sessions created with the former Streamlit UI. Archived assessments are available there too. The default data directory is `.local` in the launch directory. To use a different existing store, pass `--data-dir PATH`. The earlier React prototype's browser-only examples were never backend sessions.
+
+For frontend development, leave the Python service on port 8501 and run `npm run dev` from `frontend/`. Vite proxies API requests to that service. To run the browser suite, use `npm test` from `frontend/` after installing Playwright Chromium with `npx playwright install chromium`. On Windows with Chrome installed, set `$env:PLAYWRIGHT_CHANNEL = 'chrome'` instead. The tests use isolated stores.
+
+## Run the Python forecast workflow
 
 Python 3.11+ (verified with Python 3.13 on macOS):
 
@@ -16,18 +42,14 @@ Python 3.11+ (verified with Python 3.13 on macOS):
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[test]'
-streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+python examples/walk_forecast.py
 ```
 
 For the exact dependency versions used during validation, install `requirements-tested.txt` before the editable package. This snapshot is tested on macOS/Python 3.13, not a guarantee of compatibility with every platform.
 
-1. In **Forecast session**, upload the [synthetic North Valley AA](examples/north-valley-synthetic-aa.pdf) and start a session.
-2. Confirm the construction date and **42 affected locations**. The **110 circuit structures** are displayed separately. The December pilot estimates **504 provisional hours**.
-3. Review the available engineering results, historical evidence, risks, and saved draft. Enter a confirmed **Transmission and distribution** work type and submit changes to compare the new **672-hour** draft against the previous revision.
-4. Save the displayed session ID. **Reopen forecast session** restores the current confirmation, blocker, or draft after restart. Use **Saved reports and revision changes** to retrieve earlier artifacts.
-5. Configure a local Chrome or Chromium for PDF rendering with `python -m playwright install chromium` if Chrome is unavailable. HTML and JSON drafts are available independently of the browser.
+The walkthrough starts a session from the synthetic North Valley AA, confirms 42 affected locations, and revises the 504-hour draft to 672 hours. Use the printed session ID with the CLI commands below.
 
-The local December adapter supplies partial engineering results. A live feasible acceptance requires Group 2's complete calculation and validation, including material and conductor disposition. Local acceptance records the reviewer and exact PDF hash. The **Earlier reports** tab opens archived reports read-only.
+The local December adapter supplies partial engineering results. A live feasible acceptance requires Group 2's complete calculation and validation, including material and conductor disposition. Local acceptance records the reviewer and exact PDF hash.
 
 The planner uses an offline proposal by default. Optional model settings are listed in [.env.example](.env.example). For synthetic sessions, settings can come from a local `.env` or the process environment. Process settings take precedence. Live sessions use the offline planner.
 
@@ -64,7 +86,7 @@ The CLI fixture demonstrations use fixed response pairs. The North Valley sessio
 - [Project Report Template Mockup](https://drive.google.com/file/d/1I6MbMMJTrPWSRw5XwNsV2O79pdxfOcFP/view)
 - [Morro Bay AA intake example](https://drive.google.com/file/d/1DDOdzqVfhlARRbJuRtPqkuIUtsqvcC6_/view)
 
-The report reproduces the mockup's section order, portrait format, blue headings/table headers, and confidentiality footer. Tables flow across pages rather than reproducing the mockup's clipped placeholders. References, component versions, open questions, and demo status are included. In a forecast session, open **Saved reports and revision changes** to preview or download a PDF. Use the structured review form to correct inputs and regenerate the forecast. The PDF renderer uses a local Chrome installation or Chromium installed with `python -m playwright install chromium`.
+The report reproduces the mockup's section order, portrait format, blue headings/table headers, and confidentiality footer. Tables flow across pages rather than reproducing the mockup's clipped placeholders. References, component versions, open questions, and demo status are included. In a forecast session, select a **Report revision** to preview or download a PDF. Use the structured review form to correct inputs and regenerate the forecast. The PDF renderer uses a local Chrome installation or Chromium installed with `python -m playwright install chromium`.
 
 ## Current limits and unresolved rules
 

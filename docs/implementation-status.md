@@ -6,10 +6,10 @@
 
 ## Current system
 
-- Streamlit and the CLI share a 21-node LangGraph workflow with durable SQLite confirmation, blocker, and draft review pauses. It retains inputs, rule versions, prior drafts, review events and accepted PDF hashes across restarts.
+- React and the Python CLI share a 21-node LangGraph workflow with durable SQLite confirmation, blocker, and draft review pauses. It retains inputs, rule versions, prior drafts, review events and accepted PDF hashes across restarts.
 - Group 1 retrieval uses the reviewed project and typed history boundary. The synthetic North Valley AA exercises historical comparisons. The December Group 2 pilot supplies current hours, partial guardrails and partial material timing.
 - The offline planner builds a task proposal and passes it to Group 2 for schedule calculation and validation when supported. An optional model adapter uses the same typed boundary. The live pilot generates a partial draft because full material, conductor, capacity and validation coverage is still pending.
-- Changes to a draft or an amendment create a child revision and refresh engineering results. Earlier report artifacts and acceptances remain available. Earlier saved reports open in a read-only archive.
+- Changes to a draft or an amendment create a child revision and refresh engineering results. Earlier report artifacts and acceptances remain available. The React workspace uses the same SQLite sessions and saved reports as the CLI.
 
 
 ## Deliverable tracker
@@ -89,7 +89,7 @@ Added the offline proposal, optional OpenAI-compatible adapter, and a maximum of
 
 ### 10–11. Engineer review and acceptance · December 6, 2026
 
-The Streamlit and CLI forms show revisions and submit an audited batch through the same backend. Reforecasting keeps unchanged confirmations and earlier artifacts. The synthetic full-provider test verifies 504 to 672 hours, blocker resolution, persistence of a manual risk, rejection of the earlier PDF hash, exact acceptance, and an amendment that leaves the accepted bytes intact. Missing mandatory Group 2 capabilities prevent live acceptance.
+The CLI inspects revisions and submits an audited batch through the same backend. Reforecasting keeps unchanged confirmations and earlier artifacts. The synthetic full-provider test verifies 504 to 672 hours, blocker resolution, persistence of a manual risk, rejection of the earlier PDF hash, exact acceptance, and an amendment that leaves the accepted bytes intact. Missing mandatory Group 2 capabilities prevent live acceptance.
 
 ### 12. Local verification and integration handoff · December 6, 2026
 
@@ -100,3 +100,7 @@ All 21 node IDs are registered. The application suite passed 72 tests and the st
 The graph validates the assembled report, preserves scoped provider evidence and calculation references, and gates acceptance on both engineering feasibility and report integrity. Hard findings route to targeted engineer correction. A transient provider exception can resume at the failed node. The structured review form supports reforecasting and comparison against the preceding saved draft. The optional model reads local configuration for synthetic sessions. Legacy fixture replay remains available through the CLI.
 
 All 76 application and contract tests and 33 standalone Group 2 checks passed. On Windows with Python 3.11.9, the North Valley walkthrough produced two PDFs, 504 then 672 hours, and zero final report integrity errors. The local Morro Bay AA stopped at unsupported scope before the first engineering call. The [workflow report](forecast-workflow.md) records the remaining provider dependencies and test commands.
+
+## React workspace replacement
+
+The local web service serves the React UI and delegates uploads, confirmation, review, scoped blocker corrections, recovery, acceptance and amendment to the existing session store. My Projects discovers existing checkpoints and earlier archived assessments. Reports are retrieved as the original stored bytes. The browser suite exercises the North Valley upload and revision, manual forecasting, reopening and PDF retrieval. A test-only Group 2 provider exercises material resolution, acceptance and amendment in the browser. The installed pilot still requires complete engineering validation before acceptance. [Launch and verification](../README.md#launch-the-engineer-workspace)

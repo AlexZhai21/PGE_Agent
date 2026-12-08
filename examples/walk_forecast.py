@@ -53,7 +53,7 @@ def main():
             if digest:
                 path = store.runs.root / "forecast-artifacts" / (digest + "." + ext)
                 print(f"Revision {draft.revision} {ext}: {path}")
-    print("Reopen this session ID in Streamlit using the same data directory.")
+    print(f"Inspect this session in the same data directory with: pge-agent session inspect {sid}")
 
 
 if __name__ == "__main__":

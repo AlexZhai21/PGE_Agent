@@ -84,7 +84,7 @@ flowchart TD
 - **Report integrity** now uses the actual Group 1 request projection and the full engineering identity. Dates, hours and material values are mapped to their originating calculations. Provider evidence is retained. Old drafts without recorded integrity checks require revalidation before acceptance.
 - **Blocker handling and recovery** now prioritize hard findings even when Group 2 also returns data. The server checks allowed fields. A transient engineering exception leaves the failed node recoverable. A saved blocked diagnostic keeps the finding and the engineer's reason.
 - **Planner configuration** reads the local `.env` for a synthetic session, with process settings taking precedence. Real sessions use local planning. A malformed, timed-out or unsupported model proposal falls back to the offline plan.
-- **Engineer workflow** now uses the graph from the primary Streamlit and CLI entry points. The earlier-report tab opens archived reports read-only. Legacy JSON fixture replay is still available with `pge-agent replay`. Scope, staffing, milestones, conductor details, procurement and risks have structured controls.
+- **Engineer workflow** now uses the graph from React and the Python CLI. Legacy JSON fixture replay is still available with `pge-agent replay`. Scope, staffing, milestones, conductor details, procurement and risks can be submitted through the session interface.
 
 ## Run it yourself on Windows
 
@@ -98,13 +98,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe examples\walk_forecast.py
 ```
 
-The walkthrough uses the checked-in synthetic AA and forces offline planning. It prints a new session ID, the two hour estimates, acceptance status and the artifact paths. It also checks that the original draft bytes survive recalculation. It writes under `.local` by default. Reopen its session ID in the UI, or upload `examples/north-valley-synthetic-aa.pdf` to do each step manually.
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
-```
-
-For a fresh manual run, confirm the extracted start and **42** affected locations. At the draft, select **Transmission and distribution**, confirm the changed work type, enter your name and reason, then **Submit changes and reforecast**. Open **Saved reports and revision changes** to compare drafts 2 and 3. Use **Revalidate current inputs** if you need a fresh integrity check or PDF after installing Chromium.
+The walkthrough uses the checked-in synthetic AA and forces offline planning. It prints a new session ID, the two hour estimates, acceptance status and the artifact paths. It also checks that the original draft bytes survive recalculation. It writes under `.local` by default. Inspect the saved session from the CLI. The React workspace opens the same saved sessions under **My Projects**.
 
 ```powershell
 # Inspect the checkpoint from another terminal; paste the ID printed by the walkthrough.
@@ -128,7 +122,7 @@ Pop-Location
 
 On Windows with Python 3.11.9, all **76 application and contract tests** passed with real PDF rendering enabled for the acceptance scenario. The independent Group 2 suite passed **33 checks**. The real Morro Bay AA returned `unsupported_scope` with zero drafts and no rule initialization.
 
-The North Valley walkthrough exercised the installed pilot and local PDF renderer. The full-provider synthetic test adds a material, pauses on its missing reservation, resumes after a scoped correction, rejects the previous draft's hash, accepts the current PDF, and amends it without changing the accepted bytes. Other tests cover process restart, concurrent submissions, missing provenance, recovery after a timeout, model isolation, bounded repair, unsupported scope and the Streamlit revision form.
+The North Valley walkthrough exercised the installed pilot and local PDF renderer. The full-provider synthetic test adds a material, pauses on its missing reservation, resumes after a scoped correction, rejects the previous draft's hash, accepts the current PDF, and amends it without changing the accepted bytes. Other tests cover process restart, concurrent submissions, missing provenance, recovery after a timeout, model isolation, bounded repair, unsupported scope and forecast revisions.
 
 **Group 1** still owns live comparable selection, source records and labor-scope definitions. **Group 2** still owns supplier-backed feasibility, workbook-equivalent conductor screening, capacity/backward scheduling, complete guardrails and a final engineering verdict. **Group 3** still has optional ICE enrichment and live model endpoint verification open. A configured external provider requires a separate integration run before claiming production parity.
 
