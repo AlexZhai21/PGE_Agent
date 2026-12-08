@@ -126,6 +126,8 @@ Pop-Location
 
 ## Verification and remaining handoffs
 
+On Windows with Python 3.11.9, all **76 application and contract tests** passed with real PDF rendering enabled for the acceptance scenario. The independent Group 2 suite passed **33 checks**. The real Morro Bay AA returned `unsupported_scope` with zero drafts and no rule initialization.
+
 The North Valley walkthrough exercised the installed pilot and local PDF renderer. The full-provider synthetic test adds a material, pauses on its missing reservation, resumes after a scoped correction, rejects the previous draft's hash, accepts the current PDF, and amends it without changing the accepted bytes. Other tests cover process restart, concurrent submissions, missing provenance, recovery after a timeout, model isolation, bounded repair, unsupported scope and the Streamlit revision form.
 
 **Group 1** still owns live comparable selection, source records and labor-scope definitions. **Group 2** still owns supplier-backed feasibility, workbook-equivalent conductor screening, capacity/backward scheduling, complete guardrails and a final engineering verdict. **Group 3** still has optional ICE enrichment and live model endpoint verification open. A configured external provider requires a separate integration run before claiming production parity.

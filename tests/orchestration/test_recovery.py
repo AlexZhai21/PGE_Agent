@@ -79,6 +79,7 @@ def test_schedule_blocker_with_data_and_targeted_conductor_correction(tmp_path):
 
 
 def test_report_errors_block_acceptance_with_feasible_verdict(tmp_path, monkeypatch):
+    original_refs = reports.report_refs
     monkeypatch.setattr(reports, "report_refs", lambda *args: {})
     store = SessionStore(tmp_path, engineering=EngineeringClient(DemoEngineeringProvider(), allow_demo=True))
     view = confirm(store, demo=True)
@@ -90,3 +91,8 @@ def test_report_errors_block_acceptance_with_feasible_verdict(tmp_path, monkeypa
             **guard(view), action="accept", report_pdf_sha256=view.interrupt.report.pdf))
     view.checkpoint.draft_reports[-1].integrity_errors = None
     assert not review_prompt(view.checkpoint).acceptance_allowed
+    monkeypatch.setattr(reports, "report_refs", original_refs)
+    revised = store.resume(view.checkpoint.session_id, ReviewSubmission(
+        **guard(view), action="recheck", reason="Regenerate the checked report"))
+    assert revised.checkpoint.revision == 3 and revised.interrupt.report.integrity_errors == []
+    assert revised.checkpoint.project == view.checkpoint.project
