@@ -57,15 +57,15 @@ Group 2 owns the rules, supplier data, conductor evaluation, schedule calculatio
 
 | Method | Input | Output and local December coverage |
 |---|---|---|
-| `initialize_rules` | Reviewed project and fixed as-of date | Policy version, source, supported rates and offsets, unresolved policies. Unsupported project types return unavailable. |
-| `check_material_feasibility` | Project, as-of date, pinned rules | Per-material targets and planned receipt where inputs permit. Local coverage is partial. Inventory, reservation, actual order, and confirmed delivery are carried through for a full provider. A late planned receipt yields a warning. Physical feasibility remains unknown. |
-| `assess_conductor` | Same context, with screening answers, season, ampacity, candidates and engineer selection | Applicability, screen, eligible candidates, recommendation and missing inputs. Local pilot capability unavailable. |
-| `calculate_hours` | Same context, affected count and reviewed work type | December location estimate, rate and labor scope. Set `interface_confirmed` only after the engineer confirms the work type. An unconfirmed work type uses the provisional rate. Zero or missing count requires an applicability or input check. |
-| `calculate_guardrails` | Same context, construction confirmation, complexity and requested dates | Partial design guardrails for standard/high complexity, with a separate internal target. An entered IFC commitment is preserved. Local permit and contracting dependencies remain unresolved. |
-| `calculate_schedule` | Same context plus hours, guardrails, material response, proposal, and conductor response when relevant | Task dates, capacity, milestones, critical drivers and order checks. Local pilot capability unavailable. |
-| `validate_forecast` | Full schedule request plus its calculated schedule response | Engineering feasibility and findings for the exact plan. Local pilot capability unavailable. |
+| `initialize_rules` | Reviewed project and forecast date | Versioned register, applicable planning inputs and calculation references. |
+| `check_material_feasibility` | Reviewed project and pinned rules | Required site dates, order deadlines, supplier timing and conflicts. |
+| `assess_conductor` | Seasonal requirements, candidates and reviewed selection | Electrical eligibility, normalized cost, screening status and financial preference. |
+| `calculate_hours` | Affected locations, reviewed work type and any Group 2 scope record | Baseline, material adjustments, phase effort and open inputs. |
+| `calculate_guardrails` | Reviewed dates, complexity and any Group 2 permit or conductor record | Engineering deadlines, internal targets and task dependencies. |
+| `calculate_schedule` | Hours, guardrails, materials and task proposal | Capacity-based milestone forecasts and staffing findings. |
+| `validate_forecast` | Full schedule request and its response | Feasibility, gaps, deadline conflicts and corrective options. |
 
-Register a zero-argument factory in the provider package. With no registered factory the client loads the partial December adapter. Individual missing methods yield typed unavailable responses; `client.supported_operations` shows which methods a provider implements.
+Register a zero-argument factory in the provider package. With no registered factory the client loads the segmented engineering provider. Individual missing methods yield typed unavailable responses; `client.supported_operations` shows which methods a provider implements.
 
 ```toml
 [project.entry-points."pge_agent.engineering_providers"]
@@ -97,7 +97,40 @@ pge-agent engineering initialize_rules --request examples/group2/rule-request.js
 python -m pytest -q tests/contracts/test_group2.py
 ```
 
-To exercise synthetic paths, construct `EngineeringClient(DemoEngineeringProvider(case), allow_demo=True)` or use the CLI's `--demo` flag. Cases are `clear`, `blocked`, and `missing_reservation`. The mock supplies fixed example outputs for exercising all seven calls. Production rule selection, conductor workbook parity, supplier commitments, capacity scheduling, and validation await the Group 2 implementation.
+### Local provider configuration
+
+The default register uses planning values from the public prototype. Set `PGE_GROUP2_POLICY_PATH` to a local reviewed policy JSON file to use a different register. The file follows the structure of `PUBLIC_REGISTER` in the provider policy module. Keep project policy, supplier data, and workbooks in their approved storage location. [Policy module](../forecasting-prototype/pilot.py)
+
+The default conductor assessment uses seasonal ampacity, price and structure inputs supplied in the existing candidate request. Set `PGE_GROUP2_CONDUCTOR_REFERENCE` to a local JSON file for an approved conductor reference and screening criteria. The following example uses invented values.
+
+```json
+{
+  "source": "Synthetic configuration example",
+  "screening": {
+    "prescreen": "technical_veto",
+    "weights": {"clearance": 3, "future_capacity": 1},
+    "go_above": 0
+  },
+  "conductors": {"Demo C ACCC": [1600, 1800, 2.05]},
+  "structure_unit_costs": {"support": 1000}
+}
+```
+
+Conductor reference entries contain summer ampacity, winter ampacity and cost per foot. The assessment evaluates the screening answers against the configured keys. Missing criteria leave screening pending. The synthetic comparison in the test suite demonstrates the workflow.
+
+To use reviewed material hours, permit dates, approval scope, or explicit phase hours, the Group 2 factory can construct `DecemberPilot` with `ReviewedInputs.for_project(project, as_of=as_of, source_ref=...)` records. Supply a record for the exact reviewed project fingerprint and date. Reinitialize rules after material changes to its contents. Group 3 continues using the original request and response types. [Reviewed input types](../src/pge_agent/providers/group2/reviewed_inputs.py)
+
+### Group 3 handoff
+
+- Capture reviewed engineering inputs and route them to the provider records. Agree on a shared schema change before adding fields to the request.
+- When the guardrails request `conductor_standards_review`, put it after 60% design and before final checking in the existing task proposal. Return revised proposals and results through the current interface.
+- Display missing inputs and partial hours, then show the provider's milestone dates, findings, and corrective options in engineer review.
+
+To exercise the synthetic paths, use the existing demo mode or run the contract and comparison tests.
+
+```sh
+python -m pytest -q tests/contracts/test_group2.py tests/test_conductor.py
+```
 
 ## Legacy ForecastResult (Group 2)
 

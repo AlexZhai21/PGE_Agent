@@ -9,8 +9,11 @@ import math
 from pathlib import Path
 import sys
 
+if __package__:
+    from .workdays import DAY, allocate_effort, is_workday
+else:
+    from workdays import DAY, allocate_effort, is_workday
 
-DAY = timedelta(days=1)
 MILESTONES = ("scoping_complete", "design30", "design60", "ifc")
 LABELS = {
     "kickoff": "Project kickoff", "engineering_start": "Engineering start / 0% design",
@@ -264,7 +267,7 @@ class _ScheduleForecast:
         return required
 
     def workday(self, when):
-        return when.weekday() < 5 and when not in self.holidays
+        return is_workday(when, self.holidays)
 
     def work(self, key, task, start, window_end):
         constraints = self.work_constraints.setdefault(key, [])
@@ -303,22 +306,17 @@ class _ScheduleForecast:
                 raise ValueError(f"{key} remaining_workdays exceeds total workdays")
             work_type = "workdays"
         limit = self.horizon
-        reserved = {}
-        first = None
-        current = start
-        while remaining > 0 and current <= limit:
-            if self.workday(current):
-                available = max(daily - self.capacity[pool_key, current], 0) if work_type == "hours" else 1
-                if work_type == "hours" and available < daily and f"shared capacity: {pool_key}" not in constraints:
-                    constraints.append(f"shared capacity: {pool_key}")
-                used = min(remaining, available)
-                if used:
-                    first = first or current
-                    remaining -= used
-                    if work_type == "hours":
-                        reserved[current] = used
-            if remaining:
-                current += DAY
+        def spare_capacity(when):
+            if work_type == "workdays":
+                return 1
+            available = max(daily - self.capacity[pool_key, when], 0)
+            if available < daily and f"shared capacity: {pool_key}" not in constraints:
+                constraints.append(f"shared capacity: {pool_key}")
+            return available
+
+        reserved, remaining = allocate_effort(start, limit, remaining, spare_capacity, self.workday)
+        first = min(reserved, default=None)
+        current = max(reserved, default=start)
         if remaining or start > limit:
             self.risk("blocking" if window_end and window_end <= limit else "review", "capacity_or_window", key,
                       "No finish found within the five-year calculation horizon.",
@@ -342,8 +340,9 @@ class _ScheduleForecast:
                       "assuming the same daily capacity continued.",
                       "Advance the controlling prerequisite, resequence work, or obtain a longer window.", gap, constraints)
             return None, None
-        for when, used in reserved.items():
-            self.capacity[pool_key, when] += used
+        if work_type == "hours":
+            for when, used in reserved.items():
+                self.capacity[pool_key, when] += used
         return first or current, current
 
     def material(self, key, dependencies):
